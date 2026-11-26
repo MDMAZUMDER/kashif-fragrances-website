@@ -17,8 +17,8 @@ interface AdminLoginModalProps {
 export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClose }) => {
   const { adminUser, loginAsAdmin, showToast, storeConfig } = useStore();
 
-  const [email, setEmail] = useState('concierge@kashiffragrances.com');
-  const [password, setPassword] = useState('attar2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;

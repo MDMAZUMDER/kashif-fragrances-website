@@ -9,18 +9,13 @@ import {
   Truck,
   ShieldCheck,
   MessageSquare,
-  Sparkles,
   ArrowLeft,
   Heart,
-  Droplet,
   CheckCircle2,
   Lock,
-  Gift,
-  Copy,
   Check,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { STORE_CONFIG } from '../data/config';
 import {
   generateCartWhatsAppMessage,
   getWhatsAppUrl,
@@ -40,12 +35,10 @@ export const CartView: React.FC = () => {
     removeCoupon,
     navigateTo,
     language,
-    t,
-    addToCart,
-    productsList,
     isInWishlist,
     toggleWishlist,
     showToast,
+    storeConfig,
   } = useStore();
 
   const [couponCode, setCouponCode] = useState('');
@@ -58,7 +51,7 @@ export const CartView: React.FC = () => {
     showToast(
       language === 'ur'
         ? 'کوپن کوڈ ATTAR10 کاپی ہو گیا! ۱۰٪ رعایت حاصل کریں'
-        : 'Coupon code ATTAR10 copied! 10% discount activated'
+        : 'Coupon code ATTAR10 copied!'
     );
     setTimeout(() => setCopiedCoupon(false), 2000);
   };
@@ -73,122 +66,83 @@ export const CartView: React.FC = () => {
 
   const totalItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // If bag is empty: Minimalist & Elegant with a Tasteful Promotional Privilege
   if (cart.length === 0) {
     return (
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-20 text-center">
-        <div className="bg-white border border-[#EBE5D8] rounded-3xl p-6 sm:p-12 shadow-xs space-y-6">
-          {/* Subtle Aesthetic Icon */}
-          <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-[#FAF7F0] to-[#EFE8D8] border border-[#DDD3BE] flex items-center justify-center text-[#8C6D2C] mx-auto shadow-inner">
-            <ShoppingBag className="w-8 h-8 sm:w-9 sm:h-9 stroke-[1.3] text-[#8C6D2C]" />
+        <div className="bg-white border border-[#E2D9C9] rounded-sm p-6 sm:p-10 space-y-6">
+          <div className="w-16 h-16 rounded-full bg-[#FAF7F2] border border-[#DDD4C2] flex items-center justify-center text-[#8F6D2C] mx-auto">
+            <ShoppingBag className="w-7 h-7 stroke-[1.4]" />
           </div>
 
-          {/* Heading & Subtitle */}
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#8C6D2C] block">
-              {language === 'ur' ? 'کاشف پرفیومز لاہور' : 'KASHIF ATELIER'}
+            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8F6D2C] block">
+              {language === 'ur' ? 'کاشف فریگرینسز' : 'KASHIF FRAGRANCES'}
             </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414]">
+            <h1 className="font-serif text-3xl font-semibold text-[#111111]">
               {language === 'ur'
                 ? 'آپ کا شاپنگ بیگ فی الوقت خالی ہے'
                 : 'Your Shopping Bag is Empty'}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#736855] leading-relaxed max-w-sm mx-auto">
+            </h1>
+            <p className="text-xs sm:text-sm text-[#5C5549] leading-relaxed max-w-sm mx-auto">
               {language === 'ur'
-                ? 'لاہور کے خالص اور الکحل سے پاک روایتی شاہی عطریات دریافت کریں۔'
+                ? 'ہمارے خالص اور الکحل سے پاک روایتی شاہی عطریات دریافت کریں۔'
                 : 'Discover our collection of 100% alcohol-free pure perfume oils.'}
             </p>
           </div>
 
-          {/* Tasteful Promotional Privilege Ticket */}
-          <div className="bg-gradient-to-r from-[#211B13] via-[#1B160E] to-[#261F15] border border-[#DFC47F]/40 rounded-2xl p-4 sm:p-5 text-[#F5EED8] text-left relative overflow-hidden shadow-sm">
-            <div className="absolute top-0 right-0 -mt-6 -mr-6 w-24 h-24 bg-radial from-[#DFC47F]/20 to-transparent rounded-full pointer-events-none" />
-
-            <div className="flex items-center justify-between gap-3 relative z-10">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1 text-[10px] font-bold text-[#DFC47F] uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3 text-[#DFC47F]" />
-                  <span>
-                    {language === 'ur' ? 'پہلے آرڈر کا تحفہ' : 'First Order Privilege'}
-                  </span>
-                </div>
-                <h4 className="font-serif text-sm sm:text-base font-bold text-white tracking-tight">
-                  {language === 'ur'
-                    ? 'پہلے آرڈر پر ۱۰٪ کی خصوصی رعایت'
-                    : 'Get 10% OFF Your First Order'}
-                </h4>
-                <p className="text-[11px] text-[#CFC4AE]">
-                  {language === 'ur'
-                    ? 'چیک آؤٹ پر کوڈ لگائیں اور رعایت پائیں'
-                    : 'Use code at checkout on any artisanal attar'}
-                </p>
-              </div>
-
-              {/* Coupon Code Pill */}
-              <button
-                type="button"
-                onClick={handleCopyVoucher}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-2 bg-[#DFC47F] hover:bg-[#F0D896] text-[#141414] rounded-xl text-xs font-bold font-mono uppercase tracking-wider transition-all shadow-xs cursor-pointer active:scale-95"
-                title="Click to copy voucher code"
-              >
-                {copiedCoupon ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 stroke-[2.5] text-[#141414]" />
-                    <span className="font-sans font-bold text-[11px]">
-                      {language === 'ur' ? 'کاپی شدہ!' : 'Copied!'}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Tag className="w-3.5 h-3.5" />
-                    <span>ATTAR10</span>
-                  </>
-                )}
-              </button>
+          <div className="bg-[#111111] border border-[#2C2820] rounded-sm p-4 text-[#F5F0E7] text-left flex items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <span className="text-[10px] font-semibold text-[#C5A15B] uppercase tracking-[0.16em] block">
+                {language === 'ur' ? 'پہلے آرڈر کا تحفہ' : 'First Order Privilege'}
+              </span>
+              <p className="font-serif text-base text-white">
+                {language === 'ur'
+                  ? 'پہلے آرڈر پر ۱۰٪ کی خصوصی رعایت'
+                  : '10% OFF orders above ₨ 2,000'}
+              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={handleCopyVoucher}
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 bg-[#C5A15B] hover:bg-[#F5F0E7] text-[#111111] rounded-xs text-xs font-semibold font-mono uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              {copiedCoupon ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{language === 'ur' ? 'کاپی شدہ' : 'Copied'}</span>
+                </>
+              ) : (
+                <>
+                  <Tag className="w-3.5 h-3.5" />
+                  <span>ATTAR10</span>
+                </>
+              )}
+            </button>
           </div>
 
-          {/* Clean Primary Action */}
-          <div className="pt-1">
+          <div>
             <button
               onClick={() => navigateTo('shop')}
-              className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#141414] text-[#F5EED8] hover:bg-[#8C6D2C] hover:text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-98 cursor-pointer w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] rounded-xs transition-colors cursor-pointer w-full sm:w-auto"
             >
-              <span>Add more fragrances to your order</span>
+              <span>Explore Fragrances</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <p className="text-[11px] text-[#7A705E] mt-2">
-              All bottles packaged with wax seals & cushioning
-            </p>
           </div>
 
-          {/* Requested Trust Perks (Shown ONLY when bag is empty) */}
-          <div className="pt-5 border-t border-[#F2ECE1] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-            <div className="bg-[#FAF8F5] border border-[#ECE5D8] rounded-xl p-3 flex flex-col justify-center">
-              <span className="text-xs font-bold text-[#141414] block">
-                100% Pure & Alcohol Free
-              </span>
-              <span className="text-[11px] text-[#736855]">
-                Concentrated pure perfume oil
-              </span>
+          <div className="pt-5 border-t border-[#EFE9DD] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs">
+            <div className="bg-[#FAF7F2] border border-[#E2D9C9] rounded-xs p-3">
+              <span className="font-semibold text-[#111111] block">0% Alcohol</span>
+              <span className="text-[11px] text-[#5C5549]">Concentrated perfume oil</span>
             </div>
-
-            <div className="bg-[#FAF8F5] border border-[#ECE5D8] rounded-xl p-3 flex flex-col justify-center">
-              <span className="text-xs font-bold text-[#141414] block">
-                Nationwide Delivery
-              </span>
-              <span className="text-[11px] text-[#736855]">
-                TCS / Leopards courier (2-4 days)
-              </span>
+            <div className="bg-[#FAF7F2] border border-[#E2D9C9] rounded-xs p-3">
+              <span className="font-semibold text-[#111111] block">Nationwide Dispatch</span>
+              <span className="text-[11px] text-[#5C5549]">{storeConfig.estimatedDeliveryDays}</span>
             </div>
-
-            <div className="bg-[#FAF8F5] border border-[#ECE5D8] rounded-xl p-3 flex flex-col justify-center">
-              <span className="text-xs font-bold text-[#141414] block">
-                Cash on Delivery
-              </span>
-              <span className="text-[11px] text-[#736855]">
-                Pay safely upon package delivery
-              </span>
+            <div className="bg-[#FAF7F2] border border-[#E2D9C9] rounded-xs p-3">
+              <span className="font-semibold text-[#111111] block">Cash on Delivery</span>
+              <span className="text-[11px] text-[#5C5549]">Pay upon package receipt</span>
             </div>
           </div>
         </div>
@@ -196,316 +150,241 @@ export const CartView: React.FC = () => {
     );
   }
 
-  // Active Cart View
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
-      {/* Sleek Breadcrumb & Step Tracker */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EAE4D7] pb-5">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 pb-24 sm:pb-16 space-y-8">
+      {/* Header & Step Tracker */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2D9C9] pb-5">
         <div>
-          <nav className="flex items-center gap-2 text-xs text-[#7A705E] mb-1">
+          <nav className="flex items-center gap-2 text-xs text-[#6B6254] mb-1">
             <button
               onClick={() => navigateTo('home')}
-              className="hover:text-[#121212] transition-colors flex items-center gap-1 cursor-pointer"
+              className="hover:text-[#111111] transition-colors flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{language === 'ur' ? 'ہوم' : 'Home'}</span>
             </button>
-            <span className="text-[#CCC]">/</span>
-            <span className="text-[#141414] font-semibold">
+            <span className="text-[#C5BDB0]">/</span>
+            <span className="text-[#111111] font-medium">
               {language === 'ur' ? 'شاپنگ بیگ' : 'Shopping Bag'}
             </span>
           </nav>
           <div className="flex items-baseline gap-3">
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414] tracking-tight">
+            <h1 className="font-serif text-3xl font-semibold text-[#111111]">
               {language === 'ur' ? 'آپ کا شاپنگ بیگ' : 'Shopping Bag'}
             </h1>
-            <span className="px-2.5 py-0.5 bg-[#F2EDE1] text-[#7A673B] text-xs font-bold rounded-full border border-[#DFD6C2] tabular-nums">
-              {totalItemCount} {language === 'ur' ? 'اشیاء' : totalItemCount === 1 ? 'item' : 'items'}
+            <span className="text-xs font-medium text-[#5C5549] tabular-nums">
+              ({totalItemCount} {totalItemCount === 1 ? 'item' : 'items'})
             </span>
           </div>
         </div>
 
-        {/* Step Indicator */}
         <div className="flex items-center gap-2 text-xs font-semibold">
-          <div className="flex items-center gap-1.5 text-[#141414] bg-[#F4EFE3] px-3 py-1.5 rounded-full border border-[#DECFA9]">
-            <span className="w-4 h-4 rounded-full bg-[#8C6D2C] text-white flex items-center justify-center text-[10px] font-bold">
-              1
-            </span>
-            <span>{language === 'ur' ? 'بیگ' : 'Bag'}</span>
-          </div>
-          <span className="text-[#CCC]">→</span>
-          <div className="flex items-center gap-1.5 text-[#888] px-2 py-1">
-            <span className="w-4 h-4 rounded-full bg-[#E5DFD0] text-[#777] flex items-center justify-center text-[10px]">
-              2
-            </span>
-            <span>{language === 'ur' ? 'چیک آؤٹ' : 'Checkout'}</span>
-          </div>
-          <span className="text-[#CCC]">→</span>
-          <div className="flex items-center gap-1.5 text-[#888] px-2 py-1">
-            <span className="w-4 h-4 rounded-full bg-[#E5DFD0] text-[#777] flex items-center justify-center text-[10px]">
-              3
-            </span>
-            <span>{language === 'ur' ? 'تصدیق' : 'Confirmation'}</span>
-          </div>
+          <span className="text-[#111111] border-b-2 border-[#C5A15B] pb-1">1. Bag</span>
+          <span className="text-[#B8AE9D]">→</span>
+          <span className="text-[#7A7060] pb-1">2. Checkout</span>
+          <span className="text-[#B8AE9D]">→</span>
+          <span className="text-[#7A7060] pb-1">3. Confirmation</span>
         </div>
       </div>
 
-      {/* Main Grid: Items (7 cols) + Order Summary (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: Cart Items (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="space-y-3">
-            {cart.map((item, idx) => {
-              const isFav = isInWishlist(item.product.id);
-              const itemTotal = item.selectedVariant.price * item.quantity;
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7 space-y-3">
+          {cart.map((item, idx) => {
+            const isFav = isInWishlist(item.product.id);
+            const itemTotal = item.selectedVariant.price * item.quantity;
 
-              return (
-                <div
-                  key={`${item.product.id}-${item.selectedVariant.size}-${idx}`}
-                  className="bg-white border border-[#E9E3D6] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center justify-between hover:shadow-xs transition-shadow relative overflow-hidden"
-                >
-                  {/* Product Image & Badges */}
-                  <div className="flex items-center gap-4 w-full sm:w-auto">
-                    <div
-                      onClick={() =>
-                        navigateTo('product-detail', { slug: item.product.slug })
-                      }
-                      className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#F7F3E9] border border-[#E5DEC7] shrink-0 cursor-pointer group"
-                    >
-                      <img
-                        src={item.product.image}
-                        alt={item.product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        referrerPolicy="no-referrer"
-                      />
-                      <span className="absolute bottom-1 left-1 bg-black/75 text-white text-[8px] font-bold uppercase px-1.5 py-0.5 rounded tracking-wider">
-                        Pure Oil
-                      </span>
-                    </div>
-
-                    {/* Title & Info on mobile */}
-                    <div className="flex-1 min-w-0 sm:hidden">
-                      <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#8C6D2C] uppercase tracking-wider">
-                        <span>{item.product.fragranceFamily}</span>
-                      </div>
-                      <h3
-                        onClick={() =>
-                          navigateTo('product-detail', { slug: item.product.slug })
-                        }
-                        className="font-serif text-base font-bold text-[#141414] hover:text-[#8C6D2C] cursor-pointer transition-colors truncate"
-                      >
-                        {language === 'ur' && item.product.nameUrdu
-                          ? item.product.nameUrdu
-                          : item.product.name}
-                      </h3>
-                      <span className="inline-block mt-0.5 px-2 py-0.5 bg-[#FAF6EC] border border-[#E7DECB] text-[#555] rounded text-[11px] font-medium">
-                        {item.selectedVariant.size}
-                      </span>
-                      <div className="text-xs font-bold text-[#141414] tabular-nums font-mono mt-1">
-                        <span className="font-serif text-[#8C6D2C] mr-0.5">₨</span>
-                        {item.selectedVariant.price.toLocaleString()}
-                      </div>
-                    </div>
+            return (
+              <div
+                key={`${item.product.id}-${item.selectedVariant.size}-${idx}`}
+                className="bg-white border border-[#E2D9C9] rounded-sm p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center justify-between"
+              >
+                <div className="flex items-center gap-4">
+                  <div
+                    onClick={() =>
+                      navigateTo('product-detail', { slug: item.product.slug })
+                    }
+                    className="w-20 h-24 rounded-xs overflow-hidden bg-[#EFE9DD] border border-[#DDD4C2] shrink-0 cursor-pointer"
+                  >
+                    <img
+                      src={item.product.image}
+                      alt={item.product.name}
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
                   </div>
 
-                  {/* Middle Column: Details (Tablet / Desktop) */}
-                  <div className="hidden sm:block flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 text-[10px] font-bold text-[#8C6D2C] uppercase tracking-wider">
-                      <span>{item.product.fragranceFamily}</span>
-                      <span>·</span>
-                      <span className="text-[#888] font-normal normal-case">
-                        {item.product.gender}
-                      </span>
-                    </div>
-
+                  <div className="min-w-0 space-y-1">
+                    <span className="text-[10px] font-semibold text-[#8F6D2C] uppercase tracking-[0.16em] block">
+                      {item.product.fragranceFamily} · {item.product.gender}
+                    </span>
                     <h3
                       onClick={() =>
                         navigateTo('product-detail', { slug: item.product.slug })
                       }
-                      className="font-serif text-base sm:text-lg font-bold text-[#141414] hover:text-[#8C6D2C] cursor-pointer transition-colors"
+                      className="font-serif text-lg font-semibold text-[#111111] hover:text-[#8F6D2C] cursor-pointer transition-colors"
                     >
                       {language === 'ur' && item.product.nameUrdu
                         ? item.product.nameUrdu
                         : item.product.name}
                     </h3>
-
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 bg-[#FAF6EC] border border-[#E7DECB] text-[#555] rounded text-[11px] font-medium">
+                    <div className="flex items-center gap-2 text-xs text-[#5C5549]">
+                      <span className="px-2 py-0.5 bg-[#FAF7F2] border border-[#DDD4C2] rounded-xs text-[#111111] font-medium">
                         {item.selectedVariant.size}
                       </span>
-                      <span className="text-xs text-[#7A705E] tabular-nums font-mono">
-                        ₨ {item.selectedVariant.price.toLocaleString()} each
+                      <span className="tabular-nums">
+                        {storeConfig.currencySymbol} {item.selectedVariant.price.toLocaleString()} each
                       </span>
-                    </div>
-                  </div>
-
-                  {/* Right Column: Quantity Stepper & Price */}
-                  <div className="w-full sm:w-auto flex items-center justify-between sm:flex-col sm:items-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#F4EFE6]">
-                    {/* Stepper */}
-                    <div className="flex items-center border border-[#DDD5C5] rounded-xl bg-[#FAF9F5] shadow-2xs overflow-hidden">
-                      <button
-                        onClick={() =>
-                          updateCartQuantity(
-                            item.product.id,
-                            item.selectedVariant.size,
-                            item.quantity - 1
-                          )
-                        }
-                        aria-label="Decrease quantity"
-                        className="p-2 text-[#555] hover:text-black hover:bg-[#EFECE5] transition-colors cursor-pointer"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="px-3 text-xs font-bold text-[#141414] tabular-nums select-none min-w-[28px] text-center">
-                        {item.quantity}
-                      </span>
-                      <button
-                        onClick={() =>
-                          updateCartQuantity(
-                            item.product.id,
-                            item.selectedVariant.size,
-                            item.quantity + 1
-                          )
-                        }
-                        aria-label="Increase quantity"
-                        className="p-2 text-[#555] hover:text-black hover:bg-[#EFECE5] transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    {/* Subtotal & Action icons */}
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <div className="text-right">
-                        <span className="font-sans font-bold text-base sm:text-lg text-[#141414] tabular-nums flex items-baseline">
-                          <span className="font-serif font-bold text-[#8C6D2C] mr-0.5">₨</span>
-                          <span>{itemTotal.toLocaleString()}</span>
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1 border-l border-[#EAE3D6] pl-2 sm:pl-3">
-                        <button
-                          onClick={() => toggleWishlist(item.product.id)}
-                          title={isFav ? 'Remove from wishlist' : 'Save for later'}
-                          aria-label="Save for later"
-                          className="p-1.5 text-[#888] hover:text-[#B53A3A] transition-colors rounded hover:bg-[#F7F3E9] cursor-pointer"
-                        >
-                          <Heart
-                            className={`w-4 h-4 ${
-                              isFav ? 'fill-[#B53A3A] text-[#B53A3A]' : ''
-                            }`}
-                          />
-                        </button>
-                        <button
-                          onClick={() =>
-                            removeFromCart(item.product.id, item.selectedVariant.size)
-                          }
-                          title="Remove item"
-                          aria-label="Remove item"
-                          className="p-1.5 text-[#888] hover:text-[#B53A3A] transition-colors rounded hover:bg-[#FDF2F2] cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
                     </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
 
-          {/* Simple Back to Shop Link */}
+                <div className="flex items-center justify-between sm:flex-col sm:items-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#EFE9DD]">
+                  <div className="flex items-center border border-[#D4CBB8] rounded-xs bg-[#FAF7F2]">
+                    <button
+                      onClick={() =>
+                        updateCartQuantity(
+                          item.product.id,
+                          item.selectedVariant.size,
+                          item.quantity - 1
+                        )
+                      }
+                      aria-label="Decrease quantity"
+                      className="p-2 text-[#5C5549] hover:text-[#111111] cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-3 text-xs font-semibold text-[#111111] tabular-nums min-w-[28px] text-center">
+                      {item.quantity}
+                    </span>
+                    <button
+                      onClick={() =>
+                        updateCartQuantity(
+                          item.product.id,
+                          item.selectedVariant.size,
+                          item.quantity + 1
+                        )
+                      }
+                      aria-label="Increase quantity"
+                      className="p-2 text-[#5C5549] hover:text-[#111111] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-base text-[#111111] tabular-nums">
+                      {storeConfig.currencySymbol} {itemTotal.toLocaleString()}
+                    </span>
+
+                    <div className="flex items-center gap-1 border-l border-[#E2D9C9] pl-2">
+                      <button
+                        onClick={() => toggleWishlist(item.product.id)}
+                        aria-label="Save to wishlist"
+                        className="p-1.5 text-[#7A7060] hover:text-[#8B2626] cursor-pointer"
+                      >
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-[#8B2626] text-[#8B2626]' : ''}`} />
+                      </button>
+                      <button
+                        onClick={() =>
+                          removeFromCart(item.product.id, item.selectedVariant.size)
+                        }
+                        aria-label="Remove item"
+                        className="p-1.5 text-[#7A7060] hover:text-[#8B2626] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
           <div className="pt-2">
             <button
               onClick={() => navigateTo('shop')}
-              className="text-xs font-semibold text-[#141414] hover:text-[#8C6D2C] inline-flex items-center gap-1.5 transition-colors cursor-pointer group"
+              className="text-xs font-semibold text-[#111111] hover:text-[#8F6D2C] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-              <span>
-                {language === 'ur' ? 'مزید دیکھئے' : 'Continue Shopping'}
-              </span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{language === 'ur' ? 'مزید دیکھئے' : 'Continue Shopping'}</span>
             </button>
           </div>
         </div>
 
-        {/* Right Column: Order Summary Card (5 cols - Sticky) */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-          <div className="bg-white border border-[#E8E2D5] rounded-3xl p-6 sm:p-7 space-y-6 shadow-sm">
-            {/* Card Header */}
-            <div className="flex items-center justify-between border-b border-[#EFEBE1] pb-4">
+        {/* Summary Card */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24">
+          <div className="bg-white border border-[#E2D9C9] rounded-sm p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#EFE9DD] pb-4">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-[#8C6D2C]" />
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#141414]">
+                <ShoppingBag className="w-4 h-4 text-[#8F6D2C]" />
+                <h2 className="font-serif text-xl font-semibold text-[#111111]">
                   {language === 'ur' ? 'آرڈر کا خلاصہ' : 'Order Summary'}
                 </h2>
               </div>
-              <div className="flex items-center gap-1 text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+              <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
                 <Lock className="w-3 h-3" />
-                <span>{language === 'ur' ? 'محفوظ چیک آؤٹ' : 'Secure Checkout'}</span>
-              </div>
+                <span>Guest Checkout</span>
+              </span>
             </div>
 
-            {/* Coupon Code Section */}
+            {/* Coupon */}
             <div>
               {appliedCoupon ? (
-                <div className="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+                <div className="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-xs text-xs text-emerald-900">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <div>
-                      <span className="font-bold uppercase tracking-wider">{appliedCoupon.code}</span>
-                      <span className="block text-[11px] text-emerald-700">
+                      <span className="font-semibold uppercase tracking-wider">{appliedCoupon.code}</span>
+                      <span className="block text-[11px] text-emerald-800">
                         {appliedCoupon.description}
                       </span>
                     </div>
                   </div>
                   <button
                     onClick={removeCoupon}
-                    className="text-xs font-bold text-emerald-800 hover:text-emerald-950 underline ml-2 cursor-pointer"
+                    className="text-xs font-semibold text-emerald-900 underline ml-2 cursor-pointer"
                   >
-                    {language === 'ur' ? 'ہٹائیں' : 'Remove'}
+                    Remove
                   </button>
                 </div>
               ) : (
                 <div className="space-y-2">
                   <form onSubmit={handleApply} className="flex gap-2">
-                    <div className="relative flex-1">
-                      <input
-                        type="text"
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value)}
-                        placeholder={language === 'ur' ? 'کوپن کوڈ درج کریں' : 'Coupon code (e.g. ATTAR10)'}
-                        className="w-full px-3.5 py-2.5 text-xs uppercase bg-[#FAF9F6] border border-[#DDD6C6] rounded-xl focus:outline-none focus:border-[#8C6D2C] focus:ring-1 focus:ring-[#8C6D2C] transition-all"
-                      />
-                      <Tag className="w-3.5 h-3.5 text-[#AAA] absolute right-3 top-3 pointer-events-none" />
-                    </div>
+                    <input
+                      type="text"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                      placeholder={language === 'ur' ? 'کوپن کوڈ درج کریں' : 'Promo code (e.g. ATTAR10)'}
+                      className="flex-1 px-3 py-2.5 text-xs uppercase bg-[#FAF7F2] border border-[#D4CBB8] rounded-xs focus:outline-none focus:border-[#111111]"
+                    />
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-[#141414] text-[#F5EED8] text-xs font-bold uppercase rounded-xl hover:bg-[#8C6D2C] hover:text-white transition-colors cursor-pointer shrink-0 shadow-xs"
+                      className="px-4 py-2.5 bg-[#111111] text-[#F5F0E7] text-xs font-semibold uppercase tracking-wider rounded-xs hover:bg-[#C5A15B] hover:text-[#111111] transition-colors cursor-pointer shrink-0"
                     >
-                      {language === 'ur' ? 'لاگو کریں' : 'Apply'}
+                      Apply
                     </button>
                   </form>
 
-                  {/* Suggest ATTAR10 Chip */}
-                  <div className="flex items-center justify-between text-[11px] text-[#7A705E] px-1">
-                    <span>{language === 'ur' ? 'خصوصی پیشکش:' : 'Special Offer:'}</span>
+                  <div className="flex items-center justify-between text-[11px] text-[#5C5549]">
+                    <span>Available offer:</span>
                     <button
                       type="button"
                       onClick={() => {
                         setCouponCode('ATTAR10');
-                        applyCouponCode('ATTAR10');
+                        const res = applyCouponCode('ATTAR10');
+                        setFeedback({ text: res.message, isError: !res.success });
                       }}
-                      className="text-[#8C6D2C] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[#8F6D2C] font-semibold hover:underline cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3 text-gold-600" />
-                      <span>{language === 'ur' ? 'ATTAR10 سے ۱۰٪ رعایت لیں' : 'Use ATTAR10 for 10% OFF'}</span>
+                      Apply ATTAR10 (10% OFF)
                     </button>
                   </div>
 
                   {feedback && (
                     <p
-                      className={`text-[11px] px-1 ${
-                        feedback.isError ? 'text-[#B53A3A]' : 'text-emerald-700 font-medium'
+                      className={`text-[11px] ${
+                        feedback.isError ? 'text-[#8B2626]' : 'text-emerald-800 font-medium'
                       }`}
                     >
                       {feedback.text}
@@ -515,106 +394,77 @@ export const CartView: React.FC = () => {
               )}
             </div>
 
-            {/* Financial Breakdown */}
-            <div className="space-y-3 text-xs text-[#555] border-t border-[#EFEBE1] pt-4">
-              <div className="flex justify-between items-center">
-                <span>{language === 'ur' ? 'اشیاء کی کل قیمت' : 'Items Subtotal'}</span>
-                <span className="text-[#141414] font-medium tabular-nums font-mono">
-                  ₨ {cartSubtotal.toLocaleString()}
+            <div className="space-y-2.5 text-xs text-[#5C5549] border-t border-[#EFE9DD] pt-4">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span className="text-[#111111] font-medium tabular-nums">
+                  {storeConfig.currencySymbol} {cartSubtotal.toLocaleString()}
                 </span>
               </div>
 
               {cartDiscount > 0 && (
-                <div className="flex justify-between items-center text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded-md">
-                  <span>
-                    {language === 'ur'
-                      ? `کوپن رعایت (${appliedCoupon?.code})`
-                      : `Coupon Discount (${appliedCoupon?.code})`}
-                  </span>
-                  <span className="font-mono tabular-nums font-bold">
-                    - ₨ {cartDiscount.toLocaleString()}
+                <div className="flex justify-between text-emerald-800">
+                  <span>Discount ({appliedCoupon?.code})</span>
+                  <span className="tabular-nums font-semibold">
+                    - {storeConfig.currencySymbol} {cartDiscount.toLocaleString()}
                   </span>
                 </div>
               )}
 
-              <div className="flex justify-between items-center">
-                <span>{language === 'ur' ? 'ملک گیر ترسیل (ڈیلیوری)' : 'Nationwide Delivery'}</span>
-                <span className="text-[#141414] font-medium tabular-nums font-mono">
+              <div className="flex justify-between">
+                <span>Nationwide Delivery</span>
+                <span className="text-[#111111] font-medium tabular-nums">
                   {deliveryFee === 0 ? (
-                    <span className="text-emerald-700 font-bold uppercase tracking-wider">
-                      {language === 'ur' ? 'مفت' : 'FREE'}
-                    </span>
+                    <span className="text-emerald-800 font-semibold">FREE</span>
                   ) : (
-                    `₨ ${deliveryFee.toLocaleString()}`
+                    `${storeConfig.currencySymbol} ${deliveryFee.toLocaleString()}`
                   )}
                 </span>
               </div>
 
-              <div className="pt-3 border-t border-[#EAE3D4] flex justify-between items-baseline">
-                <div>
-                  <span className="text-sm font-bold text-[#141414] block">
-                    {language === 'ur' ? 'کل قابل ادائیگی رقم' : 'Total Payable'}
-                  </span>
-                  <span className="text-[10px] text-[#7A705E]">
-                    {language === 'ur' ? 'تمام ٹیکس و پیکنگ شامل ہے' : 'All taxes & packaging included'}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="font-sans font-bold text-xl sm:text-2xl text-[#141414] tabular-nums flex items-baseline justify-end">
-                    <span className="font-serif font-bold text-[#8C6D2C] mr-1">₨</span>
-                    <span>{cartTotal.toLocaleString()}</span>
-                  </span>
-                </div>
+              <div className="pt-3 border-t border-[#E2D9C9] flex justify-between items-baseline">
+                <span className="text-sm font-semibold text-[#111111]">Total Payable</span>
+                <span className="font-semibold text-2xl text-[#111111] tabular-nums">
+                  {storeConfig.currencySymbol} {cartTotal.toLocaleString()}
+                </span>
               </div>
             </div>
 
-            {/* Action CTA Buttons */}
-            <div className="space-y-2.5 pt-2">
-              {/* Primary: Proceed to Checkout */}
+            <div className="space-y-2.5">
               <button
                 onClick={() => navigateTo('checkout')}
-                className="w-full py-4 bg-[#141414] text-[#F5EED8] hover:bg-[#8C6D2C] hover:text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer group active:scale-98"
+                className="w-full min-h-[46px] py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>
-                  {language === 'ur'
-                    ? 'چیک آؤٹ کے لیے آگے بڑھیں'
-                    : 'PROCEED TO GUEST CHECKOUT'}
-                </span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span>Proceed to Checkout</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
 
-              {/* Direct 1-Click WhatsApp Order */}
               {(() => {
                 const cartMsg = generateCartWhatsAppMessage(cart, cartTotal, language);
-                const whatsappCartUrl = getWhatsAppUrl(cartMsg);
+                const whatsappCartUrl = getWhatsAppUrl(cartMsg, storeConfig.whatsappNumber);
                 return (
                   <a
                     href={whatsappCartUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3.5 bg-white border-2 border-[#25D366] text-[#1E7E34] hover:bg-[#F2FAF4] text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-xs"
+                    className="w-full min-h-[42px] py-3 bg-white border border-[#25D366] text-[#155E2A] hover:bg-[#F3FAF4] text-xs font-semibold rounded-xs flex items-center justify-center gap-2 transition-colors"
                   >
-                    <MessageSquare className="w-4 h-4 text-[#25D366] fill-current" />
-                    <span>
-                      {language === 'ur'
-                        ? 'واٹس ایپ پر آرڈر کریں'
-                        : 'Order on WhatsApp'}
-                    </span>
+                    <MessageSquare className="w-4 h-4 text-[#25D366]" />
+                    <span>{language === 'ur' ? 'واٹس ایپ پر آرڈر کریں' : 'Order on WhatsApp'}</span>
                   </a>
                 );
               })()}
             </div>
 
-            {/* Micro Trust Seals */}
-            <div className="pt-2 border-t border-[#F2ECE1] flex items-center justify-center gap-3 text-[11px] text-[#7A705E]">
-              <span className="flex items-center gap-1 font-medium">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#8C6D2C]" />
-                {language === 'ur' ? 'اصلی پاکستانی عطریات' : '100% Authentic'}
+            <div className="pt-2 border-t border-[#EFE9DD] flex items-center justify-center gap-3 text-[11px] text-[#6B6254]">
+              <span className="flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#8F6D2C]" />
+                Pure Attar Oils
               </span>
               <span>·</span>
-              <span className="flex items-center gap-1 font-medium">
-                <Truck className="w-3.5 h-3.5 text-[#8C6D2C]" />
-                {language === 'ur' ? 'کیش آن ڈیلیوری' : 'Cash on Delivery'}
+              <span className="flex items-center gap-1">
+                <Truck className="w-3.5 h-3.5 text-[#8F6D2C]" />
+                Cash on Delivery
               </span>
             </div>
           </div>

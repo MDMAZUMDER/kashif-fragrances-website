@@ -1,78 +1,79 @@
 import React from 'react';
-import { RotateCcw, ShieldAlert, CheckCircle2, MessageSquare } from 'lucide-react';
-import { STORE_CONFIG } from '../data/config';
+import { RotateCcw, ShieldAlert, MessageSquare } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 
 export const ReturnPolicy: React.FC = () => {
-  const { navigateTo, language } = useStore();
+  const { language, storeConfig } = useStore();
+
+  const returnHelpMessage =
+    language === 'ur'
+      ? 'السلام علیکم! مجھے اپنے آرڈر کے تبادلے یا ترسیل کے مسئلے پر معاونت درکار ہے۔'
+      : 'Hello KASHIF Concierge, I need assistance regarding an exchange or transit issue.';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
       <div>
-        <span className="text-xs font-semibold uppercase tracking-widest text-gold-700">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8F6D2C]">
           Client Satisfaction Guarantee
         </span>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414] mt-1">
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#111111] mt-1">
           Returns, Exchanges & Damaged Goods Policy
         </h1>
-        <p className="text-xs text-[#7A705E] mt-0.5">
+        <p className="text-xs sm:text-sm text-[#5A5347] mt-1">
           Clear, honest policies for artisanal fragrance oils.
         </p>
       </div>
 
-      <div className="bg-white border border-[#E8E4DA] rounded-lg p-6 space-y-6 text-xs text-[#555] leading-relaxed">
+      <div className="bg-white border border-[#E5DEC9] rounded-sm p-6 space-y-6 text-xs sm:text-sm text-[#5A5347] leading-relaxed">
         <div>
-          <h2 className="font-serif text-base font-bold text-[#141414] mb-2 flex items-center gap-2">
-            <RotateCcw className="w-4 h-4 text-gold-700" />
+          <h2 className="font-serif text-lg font-semibold text-[#111111] mb-2 flex items-center gap-2">
+            <RotateCcw className="w-4 h-4 text-[#8F6D2C]" />
             <span>7-Day Exchange Policy</span>
           </h2>
           <p>
-            Due to the hygienic nature of concentrated perfume oils applied directly to human skin, opened or unsealed bottles cannot be returned for resale. However, if your bottle remains sealed in its original cellophane and wax wrap, you may request an exchange for another fragrance within 7 days of delivery.
+            Due to the hygienic nature of concentrated perfume oils applied directly to skin, opened or unsealed bottles cannot be returned for resale. However, if your bottle remains sealed in its original packaging, you may request an exchange for another fragrance within 7 days of delivery.
           </p>
         </div>
 
-        <div className="border-t border-[#F0ECE2] pt-4">
-          <h2 className="font-serif text-base font-bold text-[#141414] mb-2 flex items-center gap-2">
+        <div className="border-t border-[#EFE9D8] pt-5">
+          <h2 className="font-serif text-lg font-semibold text-[#111111] mb-2 flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-[#A02828]" />
             <span>Transit Damage or Leakage Policy</span>
           </h2>
           <p>
             If your parcel arrives with visible leakage or broken glass due to courier mishandling:
           </p>
-          <ul className="list-disc pl-5 mt-2 space-y-1 text-[#444]">
+          <ul className="list-disc pl-5 mt-2 space-y-1 text-[#4A4338]">
             <li>Take a clear photo or video of the damaged bottle and outer carton.</li>
             <li>Send the photo to our WhatsApp Concierge within 48 hours of delivery.</li>
-            <li>We will ship an immediate free replacement bottle without any extra courier charges.</li>
+            <li>We will ship an immediate replacement bottle without extra courier charges.</li>
           </ul>
         </div>
 
-        <div className="border-t border-[#F0ECE2] pt-4">
-          <h2 className="font-serif text-base font-bold text-[#141414] mb-2">
+        <div className="border-t border-[#EFE9D8] pt-5">
+          <h2 className="font-serif text-lg font-semibold text-[#111111] mb-2">
             Why We Recommend Discovery Sets First
           </h2>
           <p>
-            Fragrance perception is deeply personal and evolves differently on each individual&apos;s skin chemistry. To avoid blind-buying full 12ml or 30ml flacons, we strongly recommend our 5 × 3ml Artisanal Discovery Set so you can test five masterworks at minimal investment.
+            Fragrance perception is deeply personal and evolves differently on each individual&apos;s skin chemistry. To avoid blind-buying full 12ml or 30ml flacons, we recommend trying our Artisanal Discovery Set first so you can experience multiple profiles comfortably at home.
           </p>
         </div>
 
-        <div className="border-t border-[#F0ECE2] pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#FAF7F0] p-4 rounded">
+        <div className="border-t border-[#EFE9D8] pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#F5F0E7] p-5 rounded-sm border">
           <div>
-            <span className="font-bold text-[#141414] block">Need assistance with an order?</span>
-            <span className="text-[11px] text-[#7A705E]">
-              Our concierge resolves replacement requests within 24 hours.
+            <span className="font-semibold text-[#111111] block">Need assistance with an order?</span>
+            <span className="text-xs text-[#6A6050]">
+              Our concierge assists with replacement and exchange inquiries via WhatsApp.
             </span>
           </div>
           <a
-            href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-              language === 'ur'
-                ? 'السلام علیکم! مجھے اپنے آرڈر کے تبادلے یا ترسیل کے مسئلے پر معاونت درکار ہے۔'
-                : 'Hello KASHIF Concierge, I need assistance regarding an exchange or transit issue.'
-            )}`}
+            href={getWhatsAppUrl(returnHelpMessage, storeConfig.whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 bg-[#25D366] text-white font-semibold text-xs rounded hover:bg-[#20bd5a] transition-colors flex items-center gap-1.5 shrink-0"
+            className="px-5 py-2.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] font-semibold text-xs uppercase tracking-wider rounded-sm transition-colors flex items-center gap-2 shrink-0"
           >
-            <MessageSquare className="w-4 h-4 fill-current" />
+            <MessageSquare className="w-4 h-4 text-[#25D366]" />
             <span>{language === 'ur' ? 'واٹس ایپ پر رابطہ کریں' : 'WhatsApp Support'}</span>
           </a>
         </div>

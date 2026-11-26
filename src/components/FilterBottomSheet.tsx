@@ -12,6 +12,7 @@ export const FilterBottomSheet: React.FC = () => {
     resetFilters,
     language,
     productsList,
+    storeConfig,
   } = useStore();
 
   const fragranceFamilies: FragranceFamily[] = [
@@ -37,7 +38,6 @@ export const FilterBottomSheet: React.FC = () => {
     { label: 'Top Rated', value: 'highest_rated' },
   ];
 
-  // Calculate live matching count based on current filters
   const matchingCount = useMemo(() => {
     let result = [...productsList];
 
@@ -125,25 +125,27 @@ export const FilterBottomSheet: React.FC = () => {
   return (
     <div
       onClick={() => setIsFilterOpen(false)}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filter fragrances"
     >
       <div
-        className="w-full max-w-lg bg-[#FAF9F6] rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-[#DDD7C9] animate-in slide-in-from-bottom duration-250"
+        className="w-full max-w-lg bg-[#F5F0E7] rounded-t-lg sm:rounded-sm max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-[#DDD4C2]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile Pull Handle */}
-        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-white">
-          <div className="w-10 h-1 rounded-full bg-[#DDD6C8]" />
+        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#FAF7F2]">
+          <div className="w-10 h-1 rounded-full bg-[#D4CBB8]" />
         </div>
 
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-[#EAE5D9] flex items-center justify-between bg-white">
+        <div className="px-5 py-4 border-b border-[#E2D9C9] flex items-center justify-between bg-[#FAF7F2]">
           <div className="flex items-center gap-2.5">
-            <h3 className="font-serif text-lg sm:text-xl font-bold text-[#141414]">
+            <h3 className="font-serif text-xl font-semibold text-[#111111]">
               {language === 'ur' ? 'فلٹرز اور چھانٹی' : 'Filter & Refine'}
             </h3>
             {activeFiltersCount > 0 && (
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#8C6D2C] text-white">
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-xs bg-[#111111] text-[#F5F0E7]">
                 {activeFiltersCount} active
               </span>
             )}
@@ -154,7 +156,7 @@ export const FilterBottomSheet: React.FC = () => {
               <button
                 onClick={resetFilters}
                 type="button"
-                className="text-xs font-semibold text-[#8C6D2C] hover:text-[#121212] flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#FAF8F3] transition-colors cursor-pointer"
+                className="text-xs font-semibold text-[#8F6D2C] hover:text-[#111111] flex items-center gap-1 px-2.5 py-1.5 rounded-xs hover:bg-[#EAE2D3] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset</span>
@@ -162,7 +164,7 @@ export const FilterBottomSheet: React.FC = () => {
             )}
             <button
               onClick={() => setIsFilterOpen(false)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#666] hover:text-black hover:bg-[#F2ECE1] transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-xs flex items-center justify-center text-[#5C5549] hover:text-[#111111] hover:bg-[#EAE2D3] transition-colors cursor-pointer"
               aria-label="Close filters"
             >
               <X className="w-4 h-4" />
@@ -172,9 +174,8 @@ export const FilterBottomSheet: React.FC = () => {
 
         {/* Scrollable Body */}
         <div className="p-5 overflow-y-auto space-y-6 text-sm no-scrollbar">
-          {/* 1. Sort By */}
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D2C] block mb-2.5">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8F6D2C] block mb-2.5">
               {language === 'ur' ? 'ترتیب (Sort By)' : 'Sort Fragrances'}
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -190,10 +191,10 @@ export const FilterBottomSheet: React.FC = () => {
                         sortBy: opt.value,
                       }))
                     }
-                    className={`py-2 px-2.5 rounded-xl text-xs font-medium transition-all text-center border cursor-pointer ${
+                    className={`py-2 px-2.5 rounded-xs text-xs font-medium transition-colors text-center border cursor-pointer ${
                       active
-                        ? 'bg-[#121212] text-[#F5EED8] border-[#121212] shadow-xs'
-                        : 'bg-white text-[#4A4A4A] border-[#E0D9CC] hover:border-[#999]'
+                        ? 'bg-[#111111] text-[#F5F0E7] border-[#111111]'
+                        : 'bg-white text-[#4A4338] border-[#DDD4C2] hover:border-[#111111]'
                     }`}
                   >
                     {opt.label}
@@ -203,14 +204,13 @@ export const FilterBottomSheet: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. Fragrance Family */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D2C]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8F6D2C]">
                 {language === 'ur' ? 'خوشبو کے خاندان' : 'Fragrance Family'}
               </span>
               {filters.fragranceFamilies.length > 0 && (
-                <span className="text-[11px] text-[#7A705E]">
+                <span className="text-[11px] text-[#6B6254]">
                   {filters.fragranceFamilies.length} selected
                 </span>
               )}
@@ -223,13 +223,13 @@ export const FilterBottomSheet: React.FC = () => {
                     key={family}
                     type="button"
                     onClick={() => toggleFamily(family)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xs text-xs font-medium transition-colors flex items-center gap-1.5 border cursor-pointer ${
                       active
-                        ? 'bg-[#121212] text-[#F5EED8] border-[#121212] shadow-xs'
-                        : 'bg-white text-[#3A3A3A] border-[#E0D9CC] hover:border-[#999]'
+                        ? 'bg-[#111111] text-[#F5F0E7] border-[#111111]'
+                        : 'bg-white text-[#3B352C] border-[#DDD4C2] hover:border-[#111111]'
                     }`}
                   >
-                    {active && <Check className="w-3 h-3 text-[#8C6D2C]" />}
+                    {active && <Check className="w-3 h-3 text-[#C5A15B]" />}
                     <span>{family}</span>
                   </button>
                 );
@@ -237,9 +237,8 @@ export const FilterBottomSheet: React.FC = () => {
             </div>
           </div>
 
-          {/* 3. Suitable For (Gender) */}
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D2C] block mb-2.5">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8F6D2C] block mb-2.5">
               {language === 'ur' ? 'صنف (Gender)' : 'Suitable For'}
             </span>
             <div className="grid grid-cols-4 gap-2">
@@ -250,10 +249,10 @@ export const FilterBottomSheet: React.FC = () => {
                     key={g}
                     type="button"
                     onClick={() => setFilters((prev) => ({ ...prev, gender: g }))}
-                    className={`py-2 text-xs font-medium rounded-xl transition-all border text-center cursor-pointer ${
+                    className={`py-2 text-xs font-medium rounded-xs transition-colors border text-center cursor-pointer ${
                       active
-                        ? 'bg-[#121212] text-[#F5EED8] border-[#121212] shadow-xs'
-                        : 'bg-white text-[#3A3A3A] border-[#E0D9CC] hover:border-[#999]'
+                        ? 'bg-[#111111] text-[#F5F0E7] border-[#111111]'
+                        : 'bg-white text-[#3B352C] border-[#DDD4C2] hover:border-[#111111]'
                     }`}
                   >
                     {g}
@@ -263,14 +262,13 @@ export const FilterBottomSheet: React.FC = () => {
             </div>
           </div>
 
-          {/* 4. Bottle Size */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D2C]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8F6D2C]">
                 {language === 'ur' ? 'سائز (Size)' : 'Flacon Size'}
               </span>
               {filters.sizes.length > 0 && (
-                <span className="text-[11px] text-[#7A705E]">
+                <span className="text-[11px] text-[#6B6254]">
                   {filters.sizes.length} selected
                 </span>
               )}
@@ -283,13 +281,13 @@ export const FilterBottomSheet: React.FC = () => {
                     key={sz}
                     type="button"
                     onClick={() => toggleSize(sz)}
-                    className={`px-3.5 py-1.5 text-xs font-medium rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer ${
+                    className={`px-3.5 py-1.5 text-xs font-medium rounded-xs transition-colors flex items-center gap-1.5 border cursor-pointer ${
                       active
-                        ? 'bg-[#121212] text-[#F5EED8] border-[#121212] shadow-xs'
-                        : 'bg-white text-[#3A3A3A] border-[#E0D9CC] hover:border-[#999]'
+                        ? 'bg-[#111111] text-[#F5F0E7] border-[#111111]'
+                        : 'bg-white text-[#3B352C] border-[#DDD4C2] hover:border-[#111111]'
                     }`}
                   >
-                    {active && <Check className="w-3 h-3 text-[#8C6D2C]" />}
+                    {active && <Check className="w-3 h-3 text-[#C5A15B]" />}
                     <span>{sz}</span>
                   </button>
                 );
@@ -297,15 +295,13 @@ export const FilterBottomSheet: React.FC = () => {
             </div>
           </div>
 
-          {/* 5. Max Price Slider */}
           <div>
             <div className="flex items-center justify-between text-xs font-semibold mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C6D2C]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8F6D2C]">
                 {language === 'ur' ? 'زیادہ سے زیادہ قیمت' : 'Max Price'}
               </span>
-              <span className="font-mono tabular-nums font-bold text-sm text-[#141414] flex items-baseline">
-                <span className="font-serif font-bold text-[#8C6D2C] mr-0.5">₨</span>
-                <span>{filters.maxPrice.toLocaleString()}</span>
+              <span className="tabular-nums font-semibold text-sm text-[#111111]">
+                {storeConfig.currencySymbol} {filters.maxPrice.toLocaleString()}
               </span>
             </div>
 
@@ -318,30 +314,29 @@ export const FilterBottomSheet: React.FC = () => {
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))
               }
-              className="w-full h-1.5 bg-[#E2DBD0] rounded-lg appearance-none cursor-pointer accent-[#121212]"
+              className="w-full h-1.5 bg-[#DDD4C2] rounded-xs appearance-none cursor-pointer accent-[#111111]"
             />
 
-            <div className="flex justify-between text-[11px] text-[#7A705E] mt-1.5 tabular-nums font-mono">
-              <span>₨ 1,500</span>
-              <span>₨ 25,000+</span>
+            <div className="flex justify-between text-[11px] text-[#6B6254] mt-1.5 tabular-nums">
+              <span>{storeConfig.currencySymbol} 1,500</span>
+              <span>{storeConfig.currencySymbol} 25,000+</span>
             </div>
 
-            {/* Price Presets */}
-            <div className="flex gap-1.5 mt-2.5">
+            <div className="flex flex-wrap gap-1.5 mt-2.5">
               {[
-                { label: 'Under ₨ 3k', max: 3000 },
-                { label: 'Under ₨ 5k', max: 5000 },
-                { label: 'Under ₨ 10k', max: 10000 },
+                { label: `Under ${storeConfig.currencySymbol} 3k`, max: 3000 },
+                { label: `Under ${storeConfig.currencySymbol} 5k`, max: 5000 },
+                { label: `Under ${storeConfig.currencySymbol} 10k`, max: 10000 },
                 { label: 'All Prices', max: 25000 },
               ].map((preset) => (
                 <button
                   key={preset.label}
                   type="button"
                   onClick={() => setFilters((prev) => ({ ...prev, maxPrice: preset.max }))}
-                  className={`px-2.5 py-1 text-[11px] rounded-lg transition-colors border cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] rounded-xs transition-colors border cursor-pointer ${
                     filters.maxPrice === preset.max
-                      ? 'bg-[#121212] text-[#F5EED8] border-[#121212] font-medium'
-                      : 'bg-white text-[#555] border-[#E0D9CC] hover:border-[#999]'
+                      ? 'bg-[#111111] text-[#F5F0E7] border-[#111111] font-medium'
+                      : 'bg-white text-[#5C5549] border-[#DDD4C2] hover:border-[#111111]'
                   }`}
                 >
                   {preset.label}
@@ -350,12 +345,11 @@ export const FilterBottomSheet: React.FC = () => {
             </div>
           </div>
 
-          {/* 6. Refined Toggle Cards */}
-          <div className="space-y-2 pt-2 border-t border-[#EAE5D9]">
-            <label className="flex items-center justify-between p-3 bg-white border border-[#E0D9CC] rounded-xl cursor-pointer hover:border-[#AAA] transition-colors">
+          <div className="space-y-2 pt-2 border-t border-[#E2D9C9]">
+            <label className="flex items-center justify-between p-3 bg-white border border-[#DDD4C2] rounded-xs cursor-pointer hover:border-[#111111] transition-colors">
               <div className="flex items-center gap-2.5">
-                <Tag className="w-4 h-4 text-[#8C6D2C]" />
-                <span className="text-xs font-medium text-[#222]">
+                <Tag className="w-4 h-4 text-[#8F6D2C]" />
+                <span className="text-xs font-medium text-[#111111]">
                   Special Offers & Discounts Only
                 </span>
               </div>
@@ -365,14 +359,14 @@ export const FilterBottomSheet: React.FC = () => {
                 onChange={(e) =>
                   setFilters((prev) => ({ ...prev, discountOnly: e.target.checked }))
                 }
-                className="w-4 h-4 accent-[#121212] rounded cursor-pointer"
+                className="w-4 h-4 accent-[#111111] cursor-pointer"
               />
             </label>
 
-            <label className="flex items-center justify-between p-3 bg-white border border-[#E0D9CC] rounded-xl cursor-pointer hover:border-[#AAA] transition-colors">
+            <label className="flex items-center justify-between p-3 bg-white border border-[#DDD4C2] rounded-xs cursor-pointer hover:border-[#111111] transition-colors">
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#8C6D2C]" />
-                <span className="text-xs font-medium text-[#222]">
+                <CheckCircle2 className="w-4 h-4 text-[#8F6D2C]" />
+                <span className="text-xs font-medium text-[#111111]">
                   In-Stock Items Only
                 </span>
               </div>
@@ -382,26 +376,26 @@ export const FilterBottomSheet: React.FC = () => {
                 onChange={(e) =>
                   setFilters((prev) => ({ ...prev, inStockOnly: e.target.checked }))
                 }
-                className="w-4 h-4 accent-[#121212] rounded cursor-pointer"
+                className="w-4 h-4 accent-[#111111] cursor-pointer"
               />
             </label>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-[#EAE5D9] bg-white flex items-center gap-3">
+        <div className="p-4 border-t border-[#E2D9C9] bg-white flex items-center gap-3">
           <button
             onClick={resetFilters}
             type="button"
             disabled={activeFiltersCount === 0}
-            className="px-4 py-3 text-xs font-semibold text-[#555] hover:text-[#121212] border border-[#DDD7C9] rounded-xl hover:bg-[#FAF8F5] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-3 text-xs font-semibold text-[#5C5549] hover:text-[#111111] border border-[#DDD4C2] rounded-xs hover:bg-[#FAF7F2] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Clear All
           </button>
           <button
             onClick={() => setIsFilterOpen(false)}
             type="button"
-            className="flex-1 py-3 bg-[#121212] hover:bg-[#8C6D2C] active:scale-[0.99] text-[#F5EED8] font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            className="flex-1 py-3 bg-[#111111] hover:bg-[#C5A15B] hover:text-[#111111] text-[#F5F0E7] font-semibold text-xs uppercase tracking-[0.14em] rounded-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
           >
             <span>
               {matchingCount === 0

@@ -1,9 +1,13 @@
 import { Product } from '../types';
+import heroAttarBanner from '../assets/images/hero_attar_banner_1790280143856.jpg';
+import productRoyalOud from '../assets/images/product_royal_oud_1790280156360.jpg';
+import productWhiteMusk from '../assets/images/product_white_musk_1790280166771.jpg';
+import testerDiscoverySet from '../assets/images/tester_discovery_set_1790280176761.jpg';
 
-export const HERO_IMAGE = '/src/assets/images/hero_attar_banner_1790280143856.jpg';
-export const ROYAL_OUD_IMAGE = '/src/assets/images/product_royal_oud_1790280156360.jpg';
-export const WHITE_MUSK_IMAGE = '/src/assets/images/product_white_musk_1790280166771.jpg';
-export const DISCOVERY_SET_IMAGE = '/src/assets/images/tester_discovery_set_1790280176761.jpg';
+export const HERO_IMAGE = heroAttarBanner;
+export const ROYAL_OUD_IMAGE = productRoyalOud;
+export const WHITE_MUSK_IMAGE = productWhiteMusk;
+export const DISCOVERY_SET_IMAGE = testerDiscoverySet;
 
 export const PRODUCTS: Product[] = [
   {

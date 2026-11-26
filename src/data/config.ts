@@ -35,8 +35,8 @@ export const STORE_CONFIG: StoreConfig = {
   freeShippingThreshold: 3000,
   standardShippingFee: 250,
   estimatedDeliveryDays: '2 to 4 business days nationwide',
-  officeAddress: 'Heritage Courtyard, Gulberg III, Lahore, Pakistan',
-  cityStudio: 'Lahore & Karachi, Pakistan',
+  officeAddress: 'Karachi, Sindh, 75230, Pakistan',
+  cityStudio: 'Karachi, Pakistan',
   socialLinks: {
     instagram: 'https://instagram.com/kashiffragrances',
     facebook: 'https://facebook.com/kashiffragrances',

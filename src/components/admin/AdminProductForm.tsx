@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Product, ProductVariant, FragranceFamily, Gender } from '../../types';
+import { ROYAL_OUD_IMAGE } from '../../data/products';
 
 interface AdminProductFormProps {
   productId?: string;
@@ -45,9 +46,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({ productId, o
     existingProduct?.fragranceFamily || 'Oud'
   );
   const [gender, setGender] = useState<Gender>(existingProduct?.gender || 'Unisex');
-  const [image, setImage] = useState(
-    existingProduct?.image || '/src/assets/images/product_royal_oud_1790280156360.jpg'
-  );
+  const [image, setImage] = useState(existingProduct?.image || ROYAL_OUD_IMAGE);
   const [description, setDescription] = useState(existingProduct?.description || '');
   const [urduDescription, setUrduDescription] = useState(
     existingProduct?.urduDescription || ''
@@ -531,8 +530,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({ productId, o
                 alt={name || 'Preview'}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    '/src/assets/images/product_royal_oud_1790280156360.jpg';
+                  (e.target as HTMLImageElement).src = ROYAL_OUD_IMAGE;
                 }}
               />
             </div>
@@ -543,7 +541,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({ productId, o
                 type="text"
                 value={image}
                 onChange={(e) => setImage(e.target.value)}
-                placeholder="/src/assets/images/..."
+                placeholder="https://... or select bundled asset"
                 className="w-full bg-[#FAF9F5] border border-[#DDD7C9] rounded-xl px-3 py-2 text-xs text-[#141414] focus:outline-none focus:border-[#8C6D2C]"
               />
               <p className="text-[10px] text-[#888]">

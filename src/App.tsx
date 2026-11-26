@@ -28,6 +28,8 @@ import { FAQ } from './pages/FAQ';
 import { AboutBrand } from './pages/AboutBrand';
 import { Contact } from './pages/Contact';
 
+import { HERO_IMAGE } from './data/products';
+
 const MainContent: React.FC = () => {
   const {
     activeView,
@@ -37,6 +39,7 @@ const MainContent: React.FC = () => {
     adminUser,
     isAdminLoginModalOpen,
     setIsAdminLoginModalOpen,
+    storeConfig,
   } = useStore();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -55,26 +58,26 @@ const MainContent: React.FC = () => {
   const schemaJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Store',
-    name: 'KASHIF Fragrances',
-    logo: '/logo.svg',
-    image: 'https://ais-dev-tbm3ahv3mbggj5nalvigxr-351028698865.europe-west3.run.app/assets/images/hero_attar_banner_1790280143856.jpg',
+    name: `${storeConfig.brandName} Fragrances`,
+    image: HERO_IMAGE,
     description:
       'Pure artisanal attars, aged Cambodian Oud, velvet white musk, and concentrated perfume oils with Cash on Delivery across Pakistan.',
-    telephone: '+8801838024795',
+    telephone: storeConfig.phone,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Heritage Courtyard, Gulberg III',
-      addressLocality: 'Lahore',
-      addressRegion: 'Punjab',
+      streetAddress: 'Karachi',
+      addressLocality: 'Karachi',
+      addressRegion: 'Sindh',
+      postalCode: '75230',
       addressCountry: 'PK',
     },
-    currenciesAccepted: 'PKR',
+    currenciesAccepted: storeConfig.currency,
     paymentAccepted: 'Cash on Delivery, Bank Transfer, Raast',
     priceRange: 'PKR 1450 - PKR 25000',
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1A1A1A] font-sans antialiased">
+    <div className="min-h-screen flex flex-col bg-[#F5F0E7] text-[#111111] font-sans antialiased">
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"

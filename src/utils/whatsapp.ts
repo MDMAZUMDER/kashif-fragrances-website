@@ -6,7 +6,7 @@ export const getProductUrl = (slugOrId: string): string => {
   const origin =
     typeof window !== 'undefined' && window.location.origin
       ? window.location.origin
-      : 'https://tajallin.com';
+      : 'https://kashiffragrances.com';
   return `${origin}/product/${slugOrId}`;
 };
 
@@ -131,6 +131,9 @@ export const getGeneralConciergeMessage = (lang: Language = 'en'): string => {
   return 'Assalam-o-Alaikum, I need guidance selecting an artisanal Attar from KASHIF.';
 };
 
-export const getWhatsAppUrl = (message: string): string => {
-  return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export const getWhatsAppUrl = (
+  message: string,
+  whatsappNumber: string = STORE_CONFIG.whatsappNumber
+): string => {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 };

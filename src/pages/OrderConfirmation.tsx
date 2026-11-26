@@ -3,21 +3,20 @@ import {
   CheckCircle2,
   Package,
   Truck,
-  ArrowRight,
   MessageSquare,
   Copy,
   MapPin,
   Calendar,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { STORE_CONFIG } from '../data/config';
+import { getWhatsAppUrl } from '../utils/whatsapp';
 
 interface OrderConfirmationProps {
   orderId: string | null;
 }
 
 export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId }) => {
-  const { getOrderById, navigateTo, showToast, language } = useStore();
+  const { getOrderById, navigateTo, showToast, language, storeConfig } = useStore();
 
   const order = orderId ? getOrderById(orderId) : null;
 
@@ -31,14 +30,14 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
   if (!order) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
-        <Package className="w-12 h-12 text-[#999] mx-auto stroke-[1.5]" />
-        <h2 className="font-serif text-2xl font-bold">Order Received</h2>
-        <p className="text-xs text-[#777]">
+        <Package className="w-12 h-12 text-[#8F6D2C] mx-auto stroke-[1.5]" />
+        <h2 className="font-serif text-2xl font-semibold text-[#111111]">Order Received</h2>
+        <p className="text-xs text-[#5C5549]">
           Thank you for your order. If you need assistance, please contact our concierge.
         </p>
         <button
           onClick={() => navigateTo('home')}
-          className="px-6 py-2.5 bg-black text-white text-xs font-semibold rounded"
+          className="px-6 py-2.5 bg-[#111111] text-[#F5F0E7] text-xs font-semibold uppercase tracking-wider rounded-xs cursor-pointer"
         >
           Return to Home
         </button>
@@ -49,68 +48,60 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
   const whatsappMessage =
     language === 'ur'
       ? `السلام علیکم! میں نے ابھی آرڈر نمبر #${order.orderId} (کل رقم: ₨ ${order.total.toLocaleString()}) درج کروایا ہے۔ برائے مہربانی ترسیل کی تصدیق فرما دیں۔`
-      : `Assalam-o-Alaikum, I just placed Order #${order.orderId} for Rs ${order.total.toLocaleString()}. Please confirm my dispatch status.`;
+      : `Assalam-o-Alaikum, I just placed Order #${order.orderId} for ${storeConfig.currencySymbol} ${order.total.toLocaleString()}. Please confirm my dispatch status.`;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      {/* Success Badge & Header */}
-      <div className="text-center space-y-3 bg-white border border-[#E8E4DA] rounded-xl p-6 sm:p-8 shadow-xs">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto ring-8 ring-emerald-50/50">
-          <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 pb-24 sm:pb-16 space-y-8">
+      <div className="text-center space-y-3 bg-white border border-[#E2D9C9] rounded-sm p-6 sm:p-8">
+        <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-8 h-8 stroke-[2]" />
         </div>
 
         <div className="space-y-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-800">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-800 block">
             Order Confirmed & Received
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414]">
+          <h1 className="font-serif text-3xl font-semibold text-[#111111]">
             {language === 'ur' ? 'آپ کا آرڈر موصول ہو گیا ہے' : 'Thank You for Your Order'}
           </h1>
-          <p className="text-xs text-[#736855] max-w-md mx-auto leading-relaxed">
-            Your artisanal attar order has been logged in our Lahore atelier. Our master blender is packaging your bottles with wax seals for dispatch.
+          <p className="text-xs text-[#5C5549] max-w-md mx-auto leading-relaxed">
+            Your artisanal attar order has been logged at our {storeConfig.cityStudio} studio. Our team is preparing your bottles with protective wax seals for dispatch.
           </p>
         </div>
 
-        {/* Order ID Pill */}
         <div className="pt-2 flex items-center justify-center gap-2">
-          <span className="text-xs text-[#666]">Order Reference:</span>
+          <span className="text-xs text-[#5C5549]">Order Reference:</span>
           <button
             onClick={handleCopyOrderId}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F3] border border-[#DDD7C9] rounded font-mono text-xs font-bold text-[#141414] hover:border-gold-600 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF7F2] border border-[#DDD4C2] rounded-xs font-mono text-xs font-semibold text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
           >
             <span>{order.orderId}</span>
-            <Copy className="w-3.5 h-3.5 text-[#888]" />
+            <Copy className="w-3.5 h-3.5 text-[#6B6254]" />
           </button>
         </div>
       </div>
 
-      {/* Order Highlights Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-        {/* Delivery Timeline Card */}
-        <div className="bg-white border border-[#E8E4DA] rounded-lg p-4 space-y-2">
-          <div className="flex items-center gap-2 text-gold-700 font-bold uppercase tracking-wider text-[11px]">
+        <div className="bg-white border border-[#E2D9C9] rounded-sm p-4 space-y-2">
+          <div className="flex items-center gap-2 text-[#8F6D2C] font-semibold uppercase tracking-wider text-[10px]">
             <Truck className="w-4 h-4" />
             <span>Estimated Delivery</span>
           </div>
-          <p className="text-[#1A1A1A] font-medium text-sm">
-            {order.estimatedDelivery}
-          </p>
-          <span className="text-[#7A705E] block text-[11px]">
+          <p className="text-[#111111] font-medium text-sm">{order.estimatedDelivery}</p>
+          <span className="text-[#5C5549] block text-[11px]">
             Via {order.courierName || 'CallCourier Logistics'} nationwide
           </span>
         </div>
 
-        {/* Payment Summary Card */}
-        <div className="bg-white border border-[#E8E4DA] rounded-lg p-4 space-y-2">
-          <div className="flex items-center gap-2 text-gold-700 font-bold uppercase tracking-wider text-[11px]">
+        <div className="bg-white border border-[#E2D9C9] rounded-sm p-4 space-y-2">
+          <div className="flex items-center gap-2 text-[#8F6D2C] font-semibold uppercase tracking-wider text-[10px]">
             <Calendar className="w-4 h-4" />
             <span>Payment Details</span>
           </div>
-          <p className="text-[#1A1A1A] font-bold text-sm font-mono tabular-nums flex items-baseline">
-            <span className="font-serif font-bold text-[#8C6D2C] mr-0.5">₨</span>
-            <span>{order.total.toLocaleString()}</span>
+          <p className="text-[#111111] font-semibold text-sm tabular-nums">
+            {storeConfig.currencySymbol} {order.total.toLocaleString()}
           </p>
-          <span className="text-[#7A705E] block text-[11px]">
+          <span className="text-[#5C5549] block text-[11px]">
             {order.paymentMethod === 'COD'
               ? 'Cash on Delivery (Pay upon receipt)'
               : 'Direct Bank Transfer (Awaiting confirmation)'}
@@ -118,36 +109,32 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
         </div>
       </div>
 
-      {/* Customer Address Details */}
-      <div className="bg-white border border-[#E8E4DA] rounded-lg p-5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8A795A] border-b border-[#F0ECE2] pb-2">
+      <div className="bg-white border border-[#E2D9C9] rounded-sm p-5 space-y-3">
+        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#8F6D2C] border-b border-[#EFE9DD] pb-2">
           <MapPin className="w-4 h-4" />
           <span>Dispatch Destination</span>
         </div>
-        <div className="text-xs text-[#444] space-y-1">
-          <p className="font-bold text-[#141414] text-sm">
-            {order.shippingAddress.fullName}
-          </p>
+        <div className="text-xs text-[#4A4338] space-y-1">
+          <p className="font-semibold text-[#111111] text-sm">{order.shippingAddress.fullName}</p>
           <p>{order.shippingAddress.completeAddress}</p>
           <p>
             {order.shippingAddress.area}, {order.shippingAddress.city}, {order.shippingAddress.province}
           </p>
           {order.shippingAddress.landmark && (
-            <p className="text-[#777]">Landmark: {order.shippingAddress.landmark}</p>
+            <p className="text-[#6B6254]">Landmark: {order.shippingAddress.landmark}</p>
           )}
-          <p className="pt-1 font-mono font-medium text-[#111]">
+          <p className="pt-1 font-mono font-medium text-[#111111]">
             Phone: {order.shippingAddress.mobileNumber}
           </p>
         </div>
       </div>
 
-      {/* Ordered Items Breakdown */}
-      <div className="bg-white border border-[#E8E4DA] rounded-lg p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#8A795A] border-b border-[#F0ECE2] pb-2">
+      <div className="bg-white border border-[#E2D9C9] rounded-sm p-5 space-y-3">
+        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#8F6D2C] border-b border-[#EFE9DD] pb-2">
           <span>Order Items ({order.items.length})</span>
           <span>Price</span>
         </div>
-        <div className="divide-y divide-[#F2EFE8]">
+        <div className="divide-y divide-[#EFE9DD]">
           {order.items.map((item, idx) => (
             <div
               key={`${item.product.id}-${item.selectedVariant.size}-${idx}`}
@@ -157,53 +144,50 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
                 <img
                   src={item.product.image}
                   alt={item.product.name}
-                  className="w-12 h-12 object-cover rounded bg-[#EDE8DE] shrink-0"
+                  className="w-12 h-14 object-cover rounded-xs bg-[#EFE9DD] shrink-0"
                   referrerPolicy="no-referrer"
                 />
                 <div>
-                  <span className="font-serif font-bold text-[#141414] block">
+                  <span className="font-serif font-semibold text-sm text-[#111111] block">
                     {item.product.name}
                   </span>
-                  <span className="text-[11px] text-[#7A705E]">
+                  <span className="text-[11px] text-[#5C5549]">
                     {item.selectedVariant.size} pure oil × {item.quantity}
                   </span>
                 </div>
               </div>
-              <span className="font-mono tabular-nums font-bold text-[#141414] flex items-baseline">
-                <span className="font-serif font-bold text-[#8C6D2C] mr-0.5">₨</span>
-                <span>{(item.selectedVariant.price * item.quantity).toLocaleString()}</span>
+              <span className="tabular-nums font-semibold text-[#111111]">
+                {storeConfig.currencySymbol}{' '}
+                {(item.selectedVariant.price * item.quantity).toLocaleString()}
               </span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-3 pt-2">
         <button
           onClick={() => navigateTo('order-tracking', { orderId: order.orderId })}
-          className="flex-1 py-3 bg-[#121212] text-[#F5EED8] hover:bg-gold-700 text-xs font-bold uppercase tracking-wider rounded transition-colors text-center"
+          className="flex-1 min-h-[44px] py-3 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors text-center cursor-pointer"
         >
-          TRACK THIS ORDER
+          Track This Order
         </button>
 
         <button
           onClick={() => navigateTo('shop')}
-          className="flex-1 py-3 bg-white border border-[#DDD7C9] text-[#141414] hover:bg-[#FAF9F6] text-xs font-bold uppercase tracking-wider rounded transition-colors text-center"
+          className="flex-1 min-h-[44px] py-3 bg-white border border-[#D4CBB8] text-[#111111] hover:border-[#111111] text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors text-center cursor-pointer"
         >
-          CONTINUE SHOPPING
+          Continue Shopping
         </button>
 
         <a
-          href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-            whatsappMessage
-          )}`}
+          href={getWhatsAppUrl(whatsappMessage, storeConfig.whatsappNumber)}
           target="_blank"
           rel="noopener noreferrer"
-          className="py-3 px-4 bg-[#25D366] text-white hover:bg-[#20ba59] text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center justify-center gap-1.5"
+          className="min-h-[44px] py-3 px-4 bg-[#155E2A] text-white hover:bg-[#1E7E34] text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-1.5"
         >
-          <MessageSquare className="w-4 h-4 fill-current" />
-          <span>{language === 'ur' ? 'واٹس ایپ پر رابطہ کریں' : 'CONTACT CONCIERGE'}</span>
+          <MessageSquare className="w-4 h-4" />
+          <span>{language === 'ur' ? 'واٹس ایپ پر رابطہ' : 'Concierge'}</span>
         </a>
       </div>
     </div>

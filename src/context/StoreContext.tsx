@@ -9,10 +9,33 @@ import {
   ShippingAddress,
   PaymentMethod,
 } from '../types';
-import { PRODUCTS } from '../data/products';
+import {
+  PRODUCTS,
+  HERO_IMAGE,
+  ROYAL_OUD_IMAGE,
+  WHITE_MUSK_IMAGE,
+  DISCOVERY_SET_IMAGE,
+} from '../data/products';
 import { STORE_CONFIG, VALID_COUPONS, CouponRule, StoreConfig } from '../data/config';
 import { Language, TRANSLATIONS } from '../data/translations';
-import { AdminUser, AdminActivityLog } from '../types/admin';
+import { AdminUser } from '../types/admin';
+
+const LEGACY_ASSET_MAP: Record<string, string> = {
+  '/src/assets/images/hero_attar_banner_1790280143856.jpg': HERO_IMAGE,
+  '/src/assets/images/product_royal_oud_1790280156360.jpg': ROYAL_OUD_IMAGE,
+  '/src/assets/images/product_white_musk_1790280166771.jpg': WHITE_MUSK_IMAGE,
+  '/src/assets/images/tester_discovery_set_1790280176761.jpg': DISCOVERY_SET_IMAGE,
+};
+
+const normalizeAssetUrl = (url: string): string => LEGACY_ASSET_MAP[url] || url;
+
+const normalizeProductAssets = (p: Product): Product => ({
+  ...p,
+  image: normalizeAssetUrl(p.image),
+  galleryImages: Array.isArray(p.galleryImages)
+    ? p.galleryImages.map(normalizeAssetUrl)
+    : [normalizeAssetUrl(p.image)],
+});
 
 export type ActiveView =
   | 'home'
@@ -258,7 +281,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = localStorage.getItem('kashif_store_config');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved) as StoreConfig;
+        if (parsed.officeAddress === 'Heritage Courtyard, Gulberg III, Lahore, Pakistan') {
+          return {
+            ...STORE_CONFIG,
+            ...parsed,
+            officeAddress: STORE_CONFIG.officeAddress,
+            cityStudio: STORE_CONFIG.cityStudio,
+          };
+        }
+        return { ...STORE_CONFIG, ...parsed };
       } catch {
         return STORE_CONFIG;
       }
@@ -284,8 +316,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = localStorage.getItem('kashif_products');
     if (saved) {
       try {
-        return JSON.parse(saved);
-      } catch (e) {
+        const parsed = JSON.parse(saved) as Product[];
+        return Array.isArray(parsed) ? parsed.map(normalizeProductAssets) : PRODUCTS;
+      } catch {
         return PRODUCTS;
       }
     }
@@ -309,8 +342,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = localStorage.getItem('kashif_cart');
     if (saved) {
       try {
-        return JSON.parse(saved);
-      } catch (e) {
+        const parsed = JSON.parse(saved) as CartItem[];
+        return Array.isArray(parsed)
+          ? parsed.map((item) => ({
+              ...item,
+              product: normalizeProductAssets(item.product),
+            }))
+          : [];
+      } catch {
         return [];
       }
     }
@@ -346,7 +385,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = localStorage.getItem('kashif_orders');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved) as Order[];
+        return Array.isArray(parsed)
+          ? parsed.map((order) => ({
+              ...order,
+              items: Array.isArray(order.items)
+                ? order.items.map((item) => ({
+                    ...item,
+                    product: normalizeProductAssets(item.product),
+                  }))
+                : [],
+            }))
+          : initialSampleOrders;
       } catch (e) {
         return initialSampleOrders;
       }

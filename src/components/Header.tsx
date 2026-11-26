@@ -1,7 +1,15 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Menu, Search, ShoppingBag, Globe, X, ArrowLeft, ChevronRight } from 'lucide-react';
+import {
+  Menu,
+  Search,
+  ShoppingBag,
+  Globe,
+  X,
+  ArrowLeft,
+  ChevronRight,
+  Heart,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { STORE_CONFIG } from '../data/config';
 import { Logo } from './Logo';
 
 interface HeaderProps {
@@ -16,10 +24,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     navigateTo,
     activeView,
     cart,
+    wishlist,
     productsList,
     isSearchOpen,
     setIsSearchOpen,
     setIsFilterOpen,
+    setIsCartDrawerOpen,
+    filters,
+    setFilters,
+    resetFilters,
+    storeConfig,
   } = useStore();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -27,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = wishlist.length;
 
   const toggleLanguage = () => {
     setLanguage(language === 'en' ? 'ur' : 'en');
@@ -50,7 +65,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     }
   }, [isSearchOpen]);
 
-  // Click outside header search results to close dropdown
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -70,7 +84,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     };
   }, [isSearchOpen]);
 
-  // Live matching products
   const liveResults = useMemo(() => {
     if (!searchTerm.trim()) return [];
     const q = searchTerm.toLowerCase().trim();
@@ -94,33 +107,82 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     navigateTo('product-detail', { slug });
   };
 
+  const handleNavAllAttars = () => {
+    resetFilters();
+    navigateTo('shop');
+  };
+
+  const handleNavPureOud = () => {
+    setFilters((prev) => ({
+      ...prev,
+      category: 'Oud',
+      gender: 'All',
+      fragranceFamilies: ['Oud'],
+      searchQuery: '',
+    }));
+    navigateTo('shop');
+  };
+
+  const handleNavMuskAmber = () => {
+    setFilters((prev) => ({
+      ...prev,
+      category: 'All',
+      gender: 'All',
+      fragranceFamilies: ['Musk', 'Amber'],
+      searchQuery: '',
+    }));
+    navigateTo('shop');
+  };
+
+  const isAllAttarsActive =
+    activeView === 'shop' &&
+    filters.category === 'All' &&
+    filters.fragranceFamilies.length === 0;
+  const isOudActive =
+    activeView === 'shop' &&
+    (filters.category === 'Oud' ||
+      (filters.fragranceFamilies.length === 1 && filters.fragranceFamilies[0] === 'Oud'));
+  const isMuskAmberActive =
+    activeView === 'shop' &&
+    filters.fragranceFamilies.includes('Musk') &&
+    filters.fragranceFamilies.includes('Amber');
+
   return (
     <>
-      {/* Slim Top Announcement Bar */}
-      <div className="bg-[#121212] text-[#E5D7B5] px-3 py-1.5 text-center text-xs font-medium tracking-wide flex items-center justify-center gap-2 border-b border-[#2A2A2A]">
-        <span>{t.freeShippingNotice}</span>
-        <span className="hidden sm:inline text-gold-400">·</span>
-        <span className="hidden sm:inline">Cash on Delivery Across Pakistan</span>
+      {/* Announcement Bar */}
+      <div className="bg-[#111111] text-[#F5F0E7] px-3 py-2 text-center text-[11px] sm:text-xs font-normal tracking-wide flex items-center justify-center gap-2.5 border-b border-[#26231D]">
+        <span>
+          {language === 'ur'
+            ? t.freeShippingNotice
+            : `Complimentary nationwide shipping on orders above ${storeConfig.currencySymbol} ${storeConfig.freeShippingThreshold.toLocaleString()}`}
+        </span>
+        <span className="hidden sm:inline text-[#C5A15B]" aria-hidden="true">
+          ·
+        </span>
+        <span className="hidden sm:inline text-[#D6CFC2]">
+          Cash on Delivery Across Pakistan
+        </span>
       </div>
 
       {/* Main Sticky Header */}
-      <header className="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E8E6DF] transition-all">
-        <div ref={searchContainerRef} className="relative max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-          
-          {/* WHEN SEARCH IS OPEN IN HEADER: INLINE SEARCH BAR ONLY */}
+      <header className="sticky top-0 z-30 bg-[#F5F0E7]/95 backdrop-blur-md border-b border-[#E2D9C9]">
+        <div
+          ref={searchContainerRef}
+          className="relative max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2"
+        >
           {isSearchOpen ? (
-            <div className="w-full flex items-center gap-2 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-full flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleCloseSearch}
-                aria-label="Back"
-                className="p-2 -ml-2 text-[#333] hover:text-black rounded-full hover:bg-[#EDE8DC] transition-colors cursor-pointer shrink-0"
+                aria-label="Close search"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center -ml-1 text-[#111111] hover:bg-[#EAE2D3] rounded-sm transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
 
-              <div className="flex-1 flex items-center bg-[#F3EFE7] rounded-full px-3 py-1.5 border border-[#D8D2C3] focus-within:border-[#8C6D2C] focus-within:bg-white transition-all shadow-xs">
-                <Search className="w-4 h-4 text-[#7A705E] shrink-0 mr-2" />
+              <div className="flex-1 flex items-center bg-white rounded-sm px-3.5 py-2 border border-[#D4CBB8] focus-within:border-[#111111] transition-colors">
+                <Search className="w-4 h-4 text-[#7A705E] shrink-0 mr-2.5" />
                 <input
                   ref={searchInputRef}
                   type="search"
@@ -129,9 +191,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
                   placeholder={
                     language === 'ur'
                       ? 'عطر، خوشبو یا نوٹ تلاش کریں...'
-                      : 'Search fragrances (e.g. Oud, Musk, Rose)...'
+                      : 'Search Oud, Velvet Musk, Saffron, Rose...'
                   }
-                  className="w-full bg-transparent text-xs sm:text-sm text-[#111] placeholder-[#888] focus:outline-none"
+                  className="w-full bg-transparent text-xs sm:text-sm text-[#111111] placeholder-[#8A8172] focus:outline-none"
                 />
                 {searchTerm && (
                   <button
@@ -140,8 +202,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
                       setSearchTerm('');
                       searchInputRef.current?.focus();
                     }}
-                    aria-label="Clear text"
-                    className="p-1 text-[#777] hover:text-black rounded-full cursor-pointer ml-1"
+                    aria-label="Clear search text"
+                    className="p-1 text-[#777] hover:text-[#111111] cursor-pointer ml-1"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -151,57 +213,58 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
               <button
                 type="button"
                 onClick={handleCloseSearch}
-                className="text-xs font-semibold text-[#555] hover:text-[#111] px-2 py-1 cursor-pointer shrink-0"
+                className="text-xs font-medium text-[#4A4338] hover:text-[#111111] px-2.5 py-2 cursor-pointer shrink-0"
               >
                 {language === 'ur' ? 'بند کریں' : 'Cancel'}
               </button>
 
-              {/* FLOATING DROPDOWN SUGGESTIONS (Appears strictly when typing) */}
+              {/* Live Dropdown */}
               {searchTerm.trim().length > 0 && (
-                <div className="absolute top-full left-3 right-3 sm:left-4 sm:right-4 mt-2 bg-white rounded-2xl shadow-xl border border-[#DDD7C9] overflow-hidden z-50 max-h-[75vh] flex flex-col animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute top-full left-3 right-3 sm:left-6 sm:right-6 mt-1.5 bg-white rounded-sm shadow-xl border border-[#DDD4C2] overflow-hidden z-50 max-h-[75vh] flex flex-col">
                   {liveResults.length > 0 ? (
-                    <div className="divide-y divide-[#F0EDE6] overflow-y-auto">
-                      <div className="px-3.5 py-2 bg-[#FAF8F5] text-[11px] font-semibold text-[#8C6D2C] uppercase tracking-wider flex items-center justify-between">
-                        <span>Fragrance Matches</span>
+                    <div className="divide-y divide-[#F0EAE0] overflow-y-auto">
+                      <div className="px-4 py-2.5 bg-[#FAF7F2] text-[10px] font-semibold text-[#8F6D2C] uppercase tracking-[0.18em] flex items-center justify-between">
+                        <span>Matching Attars</span>
                         <span>{liveResults.length} found</span>
                       </div>
                       {liveResults.map((p) => (
-                        <div
+                        <button
                           key={p.id}
+                          type="button"
                           onClick={() => handleSelectProduct(p.slug)}
-                          className="p-3 flex items-center gap-3 hover:bg-[#FAF7F0] cursor-pointer transition-colors"
+                          className="w-full p-3.5 flex items-center gap-3.5 hover:bg-[#FAF7F2] cursor-pointer transition-colors text-left"
                         >
                           <img
                             src={p.image}
                             alt={p.name}
-                            className="w-11 h-11 object-cover rounded-lg bg-[#EFECE5] shrink-0"
+                            className="w-12 h-12 object-cover rounded-xs bg-[#EDE6D8] shrink-0"
                             referrerPolicy="no-referrer"
                           />
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 text-[10px] text-[#857966]">
+                            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-[#8F6D2C] font-medium">
                               <span>{p.fragranceFamily}</span>
                               <span aria-hidden="true">·</span>
-                              <span>{p.gender}</span>
+                              <span className="text-[#7A7060]">{p.gender}</span>
                             </div>
-                            <h4 className="font-serif text-xs sm:text-sm font-semibold text-[#181818] truncate">
+                            <h4 className="font-serif text-sm font-semibold text-[#111111] truncate">
                               {language === 'ur' ? p.nameUrdu : p.name}
                             </h4>
-                            <p className="text-[10px] text-[#71695C] truncate">
+                            <p className="text-[11px] text-[#6B6254] truncate">
                               {p.topNotes.slice(0, 2).join(', ')}
                             </p>
                           </div>
-                          <div className="text-right shrink-0">
-                            <span className="text-xs font-bold text-[#141414] block">
-                              ₨ {p.variants[0].price.toLocaleString()}
+                          <div className="text-right shrink-0 tabular-nums">
+                            <span className="text-xs font-semibold text-[#111111] block">
+                              {storeConfig.currencySymbol} {p.variants[0].price.toLocaleString()}
                             </span>
-                            <span className="text-[9px] text-[#888]">{p.variants[0].size}</span>
+                            <span className="text-[10px] text-[#7A7060]">{p.variants[0].size}</span>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-[#AAA] shrink-0" />
-                        </div>
+                          <ChevronRight className="w-4 h-4 text-[#9E9484] shrink-0" />
+                        </button>
                       ))}
                     </div>
                   ) : (
-                    <div className="p-6 text-center text-xs text-[#7A7060]">
+                    <div className="p-6 text-center text-xs text-[#6B6254]">
                       No fragrances match &ldquo;{searchTerm}&rdquo;
                     </div>
                   )}
@@ -209,102 +272,126 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
               )}
             </div>
           ) : (
-            /* NORMAL HEADER VIEW (Search Closed) */
             <>
-              {/* Left Zone: Hamburger on mobile, Nav Links on desktop */}
-              <div className="flex items-center gap-3">
+              {/* Left Zone */}
+              <div className="flex items-center gap-3 lg:gap-6 flex-1 min-w-0">
                 <button
                   onClick={onOpenMenu}
                   aria-label="Open Navigation Menu"
-                  className="p-2 -ml-2 text-[#2C2C2C] hover:text-black transition-colors rounded-md focus:outline-none focus-visible:ring-1 focus-visible:ring-gold-500 cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center -ml-1 text-[#111111] hover:bg-[#EAE2D3] transition-colors rounded-sm cursor-pointer shrink-0"
                 >
-                  <Menu className="w-5 h-5" />
+                  <Menu className="w-5 h-5 stroke-[1.75]" />
                 </button>
 
-                {/* Desktop Navigation Links */}
-                <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#4A4A4A] ml-2">
+                <nav
+                  aria-label="Primary Navigation"
+                  className="hidden lg:flex items-center gap-6 text-[13px] font-medium tracking-wide text-[#4A4338]"
+                >
                   <button
-                    onClick={() => navigateTo('shop')}
-                    className={`transition-colors hover:text-[#111] cursor-pointer ${
-                      activeView === 'shop'
-                        ? 'text-[#111] font-semibold underline underline-offset-8 decoration-gold-500 decoration-2'
+                    onClick={handleNavAllAttars}
+                    className={`py-1 transition-colors hover:text-[#111111] cursor-pointer whitespace-nowrap ${
+                      isAllAttarsActive
+                        ? 'text-[#111111] font-semibold border-b border-[#C5A15B]'
                         : ''
                     }`}
                   >
-                    {language === 'ur' ? 'تمام عطریات' : 'All Attars'}
+                    {language === 'ur' ? 'تمام عطریات' : 'Collection'}
                   </button>
                   <button
-                    onClick={() => navigateTo('shop')}
-                    className="transition-colors hover:text-[#111] cursor-pointer"
+                    onClick={handleNavPureOud}
+                    className={`py-1 transition-colors hover:text-[#111111] cursor-pointer whitespace-nowrap ${
+                      isOudActive
+                        ? 'text-[#111111] font-semibold border-b border-[#C5A15B]'
+                        : ''
+                    }`}
                   >
                     {language === 'ur' ? 'عود کلیکشن' : 'Pure Oud'}
                   </button>
                   <button
-                    onClick={() => navigateTo('shop')}
-                    className="transition-colors hover:text-[#111] cursor-pointer"
+                    onClick={handleNavMuskAmber}
+                    className={`py-1 transition-colors hover:text-[#111111] cursor-pointer whitespace-nowrap ${
+                      isMuskAmberActive
+                        ? 'text-[#111111] font-semibold border-b border-[#C5A15B]'
+                        : ''
+                    }`}
                   >
                     {language === 'ur' ? 'مسک اور عنبر' : 'Musk & Amber'}
                   </button>
                   <button
                     onClick={() => navigateTo('order-tracking')}
-                    className={`transition-colors hover:text-[#111] cursor-pointer ${
-                      activeView === 'order-tracking' ? 'text-[#111] font-semibold' : ''
+                    className={`py-1 transition-colors hover:text-[#111111] cursor-pointer whitespace-nowrap ${
+                      activeView === 'order-tracking'
+                        ? 'text-[#111111] font-semibold border-b border-[#C5A15B]'
+                        : ''
                     }`}
                   >
                     {t.trackOrder}
                   </button>
                   <button
                     onClick={() => navigateTo('about')}
-                    className={`transition-colors hover:text-[#111] cursor-pointer ${
-                      activeView === 'about' ? 'text-[#111] font-semibold' : ''
+                    className={`py-1 transition-colors hover:text-[#111111] cursor-pointer whitespace-nowrap ${
+                      activeView === 'about'
+                        ? 'text-[#111111] font-semibold border-b border-[#C5A15B]'
+                        : ''
                     }`}
                   >
-                    {language === 'ur' ? 'ہمارا ورثہ' : 'Our Story'}
+                    {language === 'ur' ? 'ہمارا ورثہ' : 'Heritage'}
                   </button>
                 </nav>
               </div>
 
-              {/* Center Zone: Official Brand Logo Emblem */}
-              <div className="flex items-center justify-center">
+              {/* Center Zone: Wordmark */}
+              <div className="flex items-center justify-center shrink-0">
                 <button
                   onClick={() => navigateTo('home')}
-                  className="flex items-center justify-center py-1 group focus:outline-none cursor-pointer"
+                  className="py-1 px-2 cursor-pointer"
                   aria-label="Kashif Fragrances Home"
                 >
-                  <Logo size="md" />
+                  <Logo size="md" theme="light" />
                 </button>
               </div>
 
-              {/* Right Zone: Language Toggle + Search Trigger + Cart */}
-              <div className="flex items-center gap-1 sm:gap-2">
-                {/* Language Switcher */}
+              {/* Right Zone: Language + Search + Wishlist (md+) + Cart */}
+              <div className="flex items-center justify-end gap-1 sm:gap-1.5 flex-1 min-w-0">
                 <button
                   onClick={toggleLanguage}
                   title="Switch English / Urdu"
-                  className="px-2 py-1 text-xs font-semibold text-[#555] hover:text-[#111] border border-[#DDD8C8] rounded transition-colors flex items-center gap-1 cursor-pointer"
+                  aria-label="Switch language"
+                  className="min-h-[36px] px-2.5 py-1 text-[11px] font-semibold text-[#3B352C] hover:text-[#111111] border border-[#D4CBB8] hover:border-[#111111] rounded-sm transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  <Globe className="w-3.5 h-3.5 text-gold-600" />
+                  <Globe className="w-3.5 h-3.5 text-[#8F6D2C]" />
                   <span>{language === 'en' ? 'اردو' : 'EN'}</span>
                 </button>
 
-                {/* Search Trigger (Opens inline bar directly in Header) */}
                 <button
                   onClick={handleOpenSearch}
                   aria-label="Search Fragrances"
-                  className="p-2 text-[#2C2C2C] hover:text-black transition-colors rounded-md focus:outline-none cursor-pointer hover:bg-[#F2ECE1]"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#111111] hover:bg-[#EAE2D3] transition-colors rounded-sm cursor-pointer"
                 >
-                  <Search className="w-5 h-5" />
+                  <Search className="w-[18px] h-[18px] stroke-[1.75]" />
                 </button>
 
-                {/* Cart Trigger */}
                 <button
-                  onClick={() => navigateTo('cart')}
-                  aria-label="View Shopping Bag"
-                  className="p-2 -mr-2 text-[#2C2C2C] hover:text-black transition-colors relative rounded-md focus:outline-none cursor-pointer hover:bg-[#F2ECE1]"
+                  onClick={() => navigateTo('wishlist')}
+                  aria-label="View Wishlist"
+                  className="hidden md:flex min-w-[40px] min-h-[40px] items-center justify-center text-[#111111] hover:bg-[#EAE2D3] transition-colors relative rounded-sm cursor-pointer"
                 >
-                  <ShoppingBag className="w-5 h-5" />
+                  <Heart className="w-[18px] h-[18px] stroke-[1.75]" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 bg-[#C5A15B] text-[#111111] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center tabular-nums">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  onClick={() => setIsCartDrawerOpen(true)}
+                  aria-label="Open Shopping Bag"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center -mr-1 text-[#111111] hover:bg-[#EAE2D3] transition-colors relative rounded-sm cursor-pointer"
+                >
+                  <ShoppingBag className="w-[18px] h-[18px] stroke-[1.75]" />
                   {totalCartCount > 0 && (
-                    <span className="absolute top-1 right-1 bg-[#121212] text-[#F3E8CE] text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-[#FAF9F6] tabular-nums">
+                    <span className="absolute top-1.5 right-1 bg-[#111111] text-[#F5F0E7] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-[#F5F0E7] tabular-nums">
                       {totalCartCount}
                     </span>
                   )}

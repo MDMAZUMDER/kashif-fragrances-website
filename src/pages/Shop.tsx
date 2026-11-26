@@ -11,12 +11,12 @@ export const Shop: React.FC = () => {
     resetFilters,
     setIsFilterOpen,
     language,
+    storeConfig,
   } = useStore();
 
   const filteredProducts = useMemo(() => {
     let result = [...productsList];
 
-    // Category / Gender filter
     if (filters.category && filters.category !== 'All') {
       if (['Men', 'Women', 'Unisex'].includes(filters.category)) {
         result = result.filter((p) => p.gender === filters.category);
@@ -29,45 +29,38 @@ export const Shop: React.FC = () => {
       }
     }
 
-    // Gender specific filter
     if (filters.gender && filters.gender !== 'All') {
       result = result.filter((p) => p.gender === filters.gender);
     }
 
-    // Fragrance Families
     if (filters.fragranceFamilies.length > 0) {
       result = result.filter((p) =>
         filters.fragranceFamilies.includes(p.fragranceFamily)
       );
     }
 
-    // Sizes
     if (filters.sizes.length > 0) {
       result = result.filter((p) =>
         p.variants.some((v) => filters.sizes.includes(v.size))
       );
     }
 
-    // Max Price
     if (filters.maxPrice) {
       result = result.filter((p) =>
         p.variants.some((v) => v.price <= filters.maxPrice)
       );
     }
 
-    // In-Stock
     if (filters.inStockOnly) {
       result = result.filter((p) => p.variants.some((v) => v.inStock));
     }
 
-    // Discount Only
     if (filters.discountOnly) {
       result = result.filter((p) =>
         p.variants.some((v) => v.originalPrice && v.originalPrice > v.price)
       );
     }
 
-    // Sorting
     if (filters.sortBy === 'best_selling') {
       result.sort((a, b) => (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0));
     } else if (filters.sortBy === 'newest') {
@@ -88,39 +81,42 @@ export const Shop: React.FC = () => {
     (filters.gender !== 'All' ? 1 : 0) +
     filters.fragranceFamilies.length +
     filters.sizes.length +
+    (filters.maxPrice < 25000 ? 1 : 0) +
     (filters.discountOnly ? 1 : 0) +
     (filters.inStockOnly ? 1 : 0);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Top Header */}
-      <div className="border-b border-[#E8E4DA] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 pb-24 sm:pb-16 space-y-6">
+      {/* Header */}
+      <div className="border-b border-[#E2D9C9] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414]">
-            {language === 'ur' ? 'تمام خالص روغنی عطریات' : 'Shop All Attars'}
+          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8F6D2C] block">
+            Artisanal Collection
+          </span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111111] mt-0.5">
+            {language === 'ur' ? 'تمام خالص روغنی عطریات' : 'All Attars & Oils'}
           </h1>
-          <p className="text-xs text-[#7A7060] mt-1">
-            Pure concentrated perfume oils · 0% Alcohol · Nationwide delivery
+          <p className="text-xs text-[#5C5549] mt-1">
+            Pure concentrated perfume oils · 0% Alcohol · Showing {filteredProducts.length}{' '}
+            {filteredProducts.length === 1 ? 'fragrance' : 'fragrances'}
           </p>
         </div>
 
-        {/* Filter and Sort Bar */}
+        {/* Filter & Sort Controls */}
         <div className="flex items-center gap-2">
-          {/* Filter Bottom Sheet Trigger */}
           <button
             onClick={() => setIsFilterOpen(true)}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-[#DDD7C9] rounded-xl text-xs font-semibold text-[#181818] hover:border-[#141414] transition-all shadow-xs cursor-pointer active:scale-98"
+            className="flex-1 sm:flex-initial min-h-[42px] flex items-center justify-center gap-2 px-4 py-2 bg-white border border-[#D4CBB8] rounded-xs text-xs font-semibold text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#8C6D2C]" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#8F6D2C]" />
             <span>Filter</span>
             {activeFiltersCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#121212] text-[#F3ECD8] text-[10px] font-bold flex items-center justify-center">
+              <span className="px-1.5 py-0.5 rounded-xs bg-[#111111] text-[#F5F0E7] text-[10px] font-semibold tabular-nums">
                 {activeFiltersCount}
               </span>
             )}
           </button>
 
-          {/* Quick Sort Dropdown */}
           <div className="relative">
             <select
               value={filters.sortBy}
@@ -130,7 +126,8 @@ export const Shop: React.FC = () => {
                   sortBy: e.target.value as typeof filters.sortBy,
                 }))
               }
-              className="py-2.5 pl-3 pr-8 bg-white border border-[#DDD7C9] rounded-xl text-xs font-semibold text-[#181818] appearance-none focus:outline-none focus:border-[#141414] cursor-pointer shadow-xs"
+              aria-label="Sort fragrances"
+              className="min-h-[42px] py-2 pl-3 pr-8 bg-white border border-[#D4CBB8] rounded-xs text-xs font-semibold text-[#111111] appearance-none focus:outline-none focus:border-[#111111] cursor-pointer"
             >
               <option value="featured">Sort: Featured</option>
               <option value="best_selling">Sort: Best Selling</option>
@@ -139,12 +136,12 @@ export const Shop: React.FC = () => {
               <option value="price_desc">Price: High to Low</option>
               <option value="highest_rated">Highest Rated</option>
             </select>
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#777] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#6B6254] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>
 
-      {/* Quick Category Tab Filter */}
+      {/* Category Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         {['All', 'Oud', 'Musk', 'Amber', 'Floral', 'Woody', 'Discovery', 'Gift'].map(
           (cat) => {
@@ -156,13 +153,15 @@ export const Shop: React.FC = () => {
                   setFilters((prev) => ({
                     ...prev,
                     category: cat,
-                    fragranceFamilies: cat === 'All' ? [] : prev.fragranceFamilies,
+                    fragranceFamilies: ['Oud', 'Musk', 'Amber', 'Floral', 'Woody'].includes(cat)
+                      ? [cat as typeof prev.fragranceFamilies[number]]
+                      : [],
                   }))
                 }
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border cursor-pointer ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-xs text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer ${
                   active
-                    ? 'bg-[#121212] text-[#FAF6EE] border-[#121212] shadow-xs'
-                    : 'bg-white text-[#4A4A4A] border-[#E2DDD0] hover:border-[#999]'
+                    ? 'bg-[#111111] text-[#F5F0E7] border-[#111111]'
+                    : 'bg-white text-[#4A4338] border-[#DDD4C2] hover:border-[#111111]'
                 }`}
               >
                 {cat === 'All'
@@ -178,17 +177,29 @@ export const Shop: React.FC = () => {
         )}
       </div>
 
-      {/* Active Filters Display */}
+      {/* Active Filters Summary */}
       {activeFiltersCount > 0 && (
-        <div className="flex items-center gap-2 flex-wrap text-xs text-[#555] bg-[#FAF8F5] border border-[#EAE5D9] p-2.5 rounded-xl">
-          <span className="font-semibold text-[#111]">Active Filters:</span>
+        <div className="flex items-center gap-2 flex-wrap text-xs text-[#5C5549] bg-white border border-[#E2D9C9] p-3 rounded-xs">
+          <span className="font-semibold text-[#111111]">Active:</span>
           {filters.category !== 'All' && (
-            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#DDD7C9] text-xs font-medium text-[#141414]">
+            <span className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]">
               <span>{filters.category}</span>
               <button
                 onClick={() => setFilters((p) => ({ ...p, category: 'All' }))}
-                className="text-[#888] hover:text-black cursor-pointer"
-                aria-label="Remove filter"
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
+                aria-label="Remove category filter"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {filters.gender !== 'All' && (
+            <span className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]">
+              <span>{filters.gender}</span>
+              <button
+                onClick={() => setFilters((p) => ({ ...p, gender: 'All' }))}
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
+                aria-label="Remove gender filter"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -197,17 +208,18 @@ export const Shop: React.FC = () => {
           {filters.fragranceFamilies.map((fam) => (
             <span
               key={fam}
-              className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#DDD7C9] text-xs font-medium text-[#141414]"
+              className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]"
             >
               <span>{fam}</span>
               <button
                 onClick={() =>
                   setFilters((p) => ({
                     ...p,
+                    category: p.category === fam ? 'All' : p.category,
                     fragranceFamilies: p.fragranceFamilies.filter((f) => f !== fam),
                   }))
                 }
-                className="text-[#888] hover:text-black cursor-pointer"
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
                 aria-label={`Remove ${fam} filter`}
               >
                 <X className="w-3 h-3" />
@@ -217,7 +229,7 @@ export const Shop: React.FC = () => {
           {filters.sizes.map((sz) => (
             <span
               key={sz}
-              className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#DDD7C9] text-xs font-medium text-[#141414]"
+              className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]"
             >
               <span>{sz}</span>
               <button
@@ -227,7 +239,7 @@ export const Shop: React.FC = () => {
                     sizes: p.sizes.filter((s) => s !== sz),
                   }))
                 }
-                className="text-[#888] hover:text-black cursor-pointer"
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
                 aria-label={`Remove ${sz} size filter`}
               >
                 <X className="w-3 h-3" />
@@ -235,11 +247,13 @@ export const Shop: React.FC = () => {
             </span>
           ))}
           {filters.maxPrice < 25000 && (
-            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#DDD7C9] text-xs font-medium text-[#141414]">
-              <span>Max ₨ {filters.maxPrice.toLocaleString()}</span>
+            <span className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]">
+              <span>
+                Max {storeConfig.currencySymbol} {filters.maxPrice.toLocaleString()}
+              </span>
               <button
                 onClick={() => setFilters((p) => ({ ...p, maxPrice: 25000 }))}
-                className="text-[#888] hover:text-black cursor-pointer"
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
                 aria-label="Reset max price"
               >
                 <X className="w-3 h-3" />
@@ -247,22 +261,22 @@ export const Shop: React.FC = () => {
             </span>
           )}
           {filters.discountOnly && (
-            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#DDD7C9] text-xs font-medium text-[#141414]">
+            <span className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]">
               <span>Special Offers</span>
               <button
                 onClick={() => setFilters((p) => ({ ...p, discountOnly: false }))}
-                className="text-[#888] hover:text-black cursor-pointer"
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
             </span>
           )}
           {filters.inStockOnly && (
-            <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#DDD7C9] text-xs font-medium text-[#141414]">
+            <span className="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-2.5 py-1 rounded-xs border border-[#DDD4C2] text-xs font-medium text-[#111111]">
               <span>In Stock Only</span>
               <button
                 onClick={() => setFilters((p) => ({ ...p, inStockOnly: false }))}
-                className="text-[#888] hover:text-black cursor-pointer"
+                className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -270,33 +284,32 @@ export const Shop: React.FC = () => {
           )}
           <button
             onClick={resetFilters}
-            className="text-xs text-[#8C6D2C] hover:underline font-semibold ml-auto cursor-pointer"
+            className="text-xs text-[#8F6D2C] hover:underline font-semibold ml-auto cursor-pointer"
           >
             Clear All
           </button>
         </div>
       )}
 
-      {/* Product Grid: 2 cols mobile, 3 cols tablet, 4 cols desktop */}
+      {/* Product Grid */}
       {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        /* Empty State */
-        <div className="py-16 text-center bg-white border border-[#E8E4DA] rounded-lg p-8">
-          <Filter className="w-10 h-10 text-[#A0937E] mx-auto mb-3 stroke-[1.5]" />
-          <h3 className="font-serif text-lg font-bold text-[#141414]">
+        <div className="py-16 text-center bg-white border border-[#E2D9C9] rounded-sm p-8">
+          <Filter className="w-9 h-9 text-[#8F6D2C] mx-auto mb-3 stroke-[1.5]" />
+          <h3 className="font-serif text-xl font-semibold text-[#111111]">
             No matching fragrances found
           </h3>
-          <p className="text-xs text-[#7A7060] max-w-sm mx-auto mt-1 mb-4 leading-relaxed">
-            Try loosening your price filters or removing some fragrance families to see more handcrafted attars.
+          <p className="text-xs text-[#5C5549] max-w-sm mx-auto mt-1.5 mb-5 leading-relaxed">
+            Try adjusting your price range or clearing selected olfactory filters.
           </p>
           <button
             onClick={resetFilters}
-            className="px-5 py-2.5 bg-[#121212] text-[#F3ECD8] text-xs font-semibold rounded hover:bg-gold-700 transition-colors"
+            className="px-6 py-2.5 bg-[#111111] text-[#F5F0E7] text-xs font-semibold uppercase tracking-wider rounded-xs hover:bg-[#C5A15B] hover:text-[#111111] transition-colors cursor-pointer"
           >
             Reset All Filters
           </button>

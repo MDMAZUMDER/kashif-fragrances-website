@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
 import {
-  User,
   Package,
   Heart,
-  MapPin,
   LogOut,
   ChevronRight,
-  ShieldCheck,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 export const Account: React.FC = () => {
-  const { orders, wishlist, navigateTo, showToast } = useStore();
+  const { orders, wishlist, navigateTo, showToast, storeConfig } = useStore();
 
   const [customerUser, setCustomerUser] = useState<{
     name: string;
@@ -39,8 +36,8 @@ export const Account: React.FC = () => {
     }
     const profile = {
       name: signupName || 'Valued Customer',
-      phone: phoneOrEmail.includes('@') ? '01838-024795' : phoneOrEmail,
-      email: phoneOrEmail.includes('@') ? phoneOrEmail : 'client@kashiffragrances.pk',
+      phone: phoneOrEmail.includes('@') ? storeConfig.phone : phoneOrEmail,
+      email: phoneOrEmail.includes('@') ? phoneOrEmail : 'client@kashiffragrances.com',
     };
     setCustomerUser(profile);
     localStorage.setItem('kashif_customer_profile', JSON.stringify(profile));
@@ -54,36 +51,39 @@ export const Account: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
       <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8F6D2C] block mb-1">
+          Client Portal
+        </span>
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#111111]">
           Customer Account & Orders
         </h1>
-        <p className="text-xs text-[#7A705E] mt-0.5">
-          Review your order history, manage saved deliveries, or track active dispatches.
+        <p className="text-xs sm:text-sm text-[#5A5347] mt-1">
+          Review your order history on this device or track active dispatches.
         </p>
       </div>
 
       {customerUser ? (
         <div className="space-y-6">
           {/* Profile Overview */}
-          <div className="bg-white border border-[#E8E4DA] rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#121212] text-gold-300 font-serif text-lg font-bold flex items-center justify-center">
+          <div className="bg-white border border-[#E5DEC9] rounded-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-full bg-[#111111] text-[#C5A15B] font-serif text-lg font-bold flex items-center justify-center border border-[#C5A15B]/40">
                 {customerUser.name.charAt(0).toUpperCase()}
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#141414]">
+                <h3 className="font-serif text-lg font-semibold text-[#111111]">
                   {customerUser.name}
                 </h3>
-                <span className="text-xs text-[#777] block">
+                <span className="text-xs text-[#6A6050] block">
                   {customerUser.phone} · {customerUser.email}
                 </span>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="text-xs text-[#8A7D69] hover:text-[#A02828] flex items-center gap-1.5 self-start sm:self-auto"
+              className="text-xs text-[#6A6050] hover:text-[#A02828] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Log Out</span>
@@ -92,57 +92,59 @@ export const Account: React.FC = () => {
 
           {/* Quick Shortcuts */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div
+            <button
+              type="button"
               onClick={() => navigateTo('wishlist')}
-              className="bg-white border border-[#E8E4DA] rounded-lg p-4 flex items-center justify-between hover:border-gold-600 cursor-pointer transition-colors"
+              className="text-left bg-white border border-[#E5DEC9] rounded-sm p-4 flex items-center justify-between hover:border-[#C5A15B] cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-3">
-                <Heart className="w-5 h-5 text-gold-700" />
+                <Heart className="w-5 h-5 text-[#8F6D2C]" />
                 <div>
-                  <span className="text-xs font-bold text-[#141414] block">Saved Wishlist</span>
-                  <span className="text-[11px] text-[#777]">{wishlist.length} fragrances saved</span>
+                  <span className="text-xs font-bold text-[#111111] block">Saved Wishlist</span>
+                  <span className="text-[11px] text-[#6A6050]">{wishlist.length} fragrances saved</span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#999]" />
-            </div>
+              <ChevronRight className="w-4 h-4 text-[#8F6D2C]" />
+            </button>
 
-            <div
+            <button
+              type="button"
               onClick={() => navigateTo('order-tracking')}
-              className="bg-white border border-[#E8E4DA] rounded-lg p-4 flex items-center justify-between hover:border-gold-600 cursor-pointer transition-colors"
+              className="text-left bg-white border border-[#E5DEC9] rounded-sm p-4 flex items-center justify-between hover:border-[#C5A15B] cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-3">
-                <Package className="w-5 h-5 text-gold-700" />
+                <Package className="w-5 h-5 text-[#8F6D2C]" />
                 <div>
-                  <span className="text-xs font-bold text-[#141414] block">Live Dispatch Tracker</span>
-                  <span className="text-[11px] text-[#777]">Trace courier milestones</span>
+                  <span className="text-xs font-bold text-[#111111] block">Live Dispatch Tracker</span>
+                  <span className="text-[11px] text-[#6A6050]">Trace courier milestones</span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#999]" />
-            </div>
+              <ChevronRight className="w-4 h-4 text-[#8F6D2C]" />
+            </button>
           </div>
 
           {/* My Orders */}
-          <div className="bg-white border border-[#E8E4DA] rounded-lg p-5 space-y-4 shadow-xs">
-            <h3 className="font-serif text-base font-bold text-[#141414] border-b border-[#F0ECE2] pb-2">
+          <div className="bg-white border border-[#E5DEC9] rounded-sm p-6 space-y-4">
+            <h3 className="font-serif text-lg font-semibold text-[#111111] border-b border-[#EFE9D8] pb-3">
               My Orders ({orders.length})
             </h3>
             {orders.length > 0 ? (
-              <div className="divide-y divide-[#F2EFE8]">
+              <div className="divide-y divide-[#EFE9D8]">
                 {orders.map((order) => (
                   <div key={order.orderId} className="py-4 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                       <div>
-                        <span className="font-mono font-bold text-[#141414] text-sm">
+                        <span className="font-mono font-bold text-[#111111] text-sm">
                           {order.orderId}
                         </span>
-                        <span className="text-[#888] ml-2">Placed: {order.date}</span>
+                        <span className="text-[#6A6050] ml-2">Placed: {order.date}</span>
                       </div>
-                      <span className="self-start sm:self-auto px-2 py-0.5 rounded text-[11px] font-semibold bg-gold-50 text-gold-900 border border-gold-300">
+                      <span className="self-start sm:self-auto px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-[#F5F0E7] text-[#8F6D2C] border border-[#C5A15B]/40">
                         {order.status}
                       </span>
                     </div>
 
-                    <div className="text-xs text-[#555]">
+                    <div className="text-xs text-[#5A5347]">
                       {order.items.map((it, itemIdx) => (
                         <span key={`${it.product.id}-${it.selectedVariant.size}-${itemIdx}`} className="mr-3">
                           {it.product.name} ({it.selectedVariant.size}) × {it.quantity}
@@ -151,15 +153,15 @@ export const Account: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="font-bold text-xs text-[#111] tabular-nums font-mono flex items-baseline">
-                        <span className="font-serif font-bold text-[#8C6D2C] mr-0.5">₨</span>
+                      <span className="font-bold text-xs text-[#111111] tabular-nums font-mono flex items-baseline">
+                        <span className="font-serif font-bold text-[#8F6D2C] mr-1">{storeConfig.currency}</span>
                         <span>{order.total.toLocaleString()} ({order.paymentMethod})</span>
                       </span>
                       <button
                         onClick={() =>
                           navigateTo('order-tracking', { orderId: order.orderId })
                         }
-                        className="text-xs font-semibold text-gold-800 hover:text-black underline"
+                        className="text-xs font-semibold text-[#8F6D2C] hover:text-[#111111] underline cursor-pointer"
                       >
                         Track Shipment →
                       </button>
@@ -168,26 +170,26 @@ export const Account: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#888] py-4 text-center">No orders found on this device.</p>
+              <p className="text-xs text-[#6A6050] py-4 text-center">No orders found on this device.</p>
             )}
           </div>
         </div>
       ) : (
-        /* Simple Non-intrusive Login / Signup Form */
-        <div className="max-w-md mx-auto bg-white border border-[#E8E4DA] rounded-lg p-6 space-y-5 shadow-xs">
+        /* Optional Local Profile Sign In */
+        <div className="max-w-md mx-auto bg-white border border-[#E5DEC9] rounded-sm p-6 sm:p-7 space-y-5">
           <div className="text-center space-y-1">
-            <h3 className="font-serif text-xl font-bold text-[#141414]">
-              {authMode === 'login' ? 'Customer Sign In' : 'Create Customer Account'}
+            <h3 className="font-serif text-xl font-semibold text-[#111111]">
+              {authMode === 'login' ? 'Customer Sign In' : 'Create Local Profile'}
             </h3>
-            <p className="text-xs text-[#7A705E]">
-              Account creation is completely optional. You can always check out as guest.
+            <p className="text-xs text-[#5A5347]">
+              Account creation is optional. Guest checkout is always enabled.
             </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-3 text-xs">
+          <form onSubmit={handleLogin} className="space-y-4 text-xs">
             {authMode === 'signup' && (
               <div>
-                <label className="block font-semibold text-[#333] mb-1">
+                <label className="block font-semibold text-[#111111] mb-1.5">
                   Your Full Name
                 </label>
                 <input
@@ -196,13 +198,13 @@ export const Account: React.FC = () => {
                   value={signupName}
                   onChange={(e) => setSignupName(e.target.value)}
                   placeholder="e.g. Tariq Mehmood"
-                  className="w-full p-2.5 bg-[#FAF9F6] border border-[#DDD7C9] rounded focus:outline-none focus:border-gold-600"
+                  className="w-full p-2.5 bg-[#F5F0E7]/50 border border-[#DDD7C9] rounded-sm text-[#111111] focus:outline-none focus:border-[#C5A15B]"
                 />
               </div>
             )}
 
             <div>
-              <label className="block font-semibold text-[#333] mb-1">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Mobile Number or Email
               </label>
               <input
@@ -210,13 +212,13 @@ export const Account: React.FC = () => {
                 required
                 value={phoneOrEmail}
                 onChange={(e) => setPhoneOrEmail(e.target.value)}
-                placeholder="0300-1234567 or email@domain.pk"
-                className="w-full p-2.5 bg-[#FAF9F6] border border-[#DDD7C9] rounded focus:outline-none focus:border-gold-600"
+                placeholder="0300-1234567 or email@domain.com"
+                className="w-full p-2.5 bg-[#F5F0E7]/50 border border-[#DDD7C9] rounded-sm text-[#111111] focus:outline-none focus:border-[#C5A15B]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#333] mb-1">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Password
               </label>
               <input
@@ -225,36 +227,36 @@ export const Account: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full p-2.5 bg-[#FAF9F6] border border-[#DDD7C9] rounded focus:outline-none focus:border-gold-600"
+                className="w-full p-2.5 bg-[#F5F0E7]/50 border border-[#DDD7C9] rounded-sm text-[#111111] focus:outline-none focus:border-[#C5A15B]"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 bg-[#121212] text-[#F5EED8] hover:bg-gold-700 font-bold uppercase tracking-wider rounded transition-colors text-xs"
+              className="w-full py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] font-bold uppercase tracking-[0.16em] rounded-sm transition-colors text-xs cursor-pointer"
             >
-              {authMode === 'login' ? 'Sign In' : 'Register Account'}
+              {authMode === 'login' ? 'Sign In' : 'Save Profile'}
             </button>
           </form>
 
-          <div className="text-center text-xs text-[#777] pt-2 border-t border-[#F0ECE2] space-y-2">
+          <div className="text-center text-xs text-[#6A6050] pt-3 border-t border-[#EFE9D8] space-y-2.5">
             <div>
               {authMode === 'login' ? (
                 <span>
-                  Don&apos;t have an account?{' '}
+                  Don&apos;t have a profile?{' '}
                   <button
                     onClick={() => setAuthMode('signup')}
-                    className="font-semibold text-gold-800 underline cursor-pointer"
+                    className="font-semibold text-[#8F6D2C] hover:text-[#111111] underline cursor-pointer"
                   >
                     Create one here
                   </button>
                 </span>
               ) : (
                 <span>
-                  Already have an account?{' '}
+                  Already have a profile?{' '}
                   <button
                     onClick={() => setAuthMode('login')}
-                    className="font-semibold text-gold-800 underline cursor-pointer"
+                    className="font-semibold text-[#8F6D2C] hover:text-[#111111] underline cursor-pointer"
                   >
                     Sign in
                   </button>
@@ -262,11 +264,11 @@ export const Account: React.FC = () => {
               )}
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => navigateTo('admin')}
-                className="text-[11px] text-[#8C6D2C] hover:text-[#5E4717] font-semibold underline cursor-pointer"
+                className="text-[11px] text-[#8F6D2C] hover:text-[#111111] font-semibold underline cursor-pointer"
               >
                 Access Atelier Management Portal (Admin Login)
               </button>
