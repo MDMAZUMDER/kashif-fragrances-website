@@ -135,9 +135,9 @@ export const OrderTracking: React.FC<OrderTrackingProps> = ({ initialOrderId }) 
                 <span className="text-[10px] text-[#8F6D2C] uppercase font-semibold tracking-wider">
                   Order Reference
                 </span>
-                <h3 className="font-mono text-lg font-semibold text-[#111111]">
+                <h2 className="font-mono text-lg font-semibold text-[#111111]">
                   {selectedOrder.orderId}
-                </h3>
+                </h2>
                 <span className="text-xs text-[#5C5549]">Placed on {selectedOrder.date}</span>
               </div>
 
@@ -199,13 +199,13 @@ export const OrderTracking: React.FC<OrderTrackingProps> = ({ initialOrderId }) 
 
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <h4
+                          <h3
                             className={`text-xs font-semibold ${
                               isDone || isCurrent ? 'text-[#111111]' : 'text-[#7A7060]'
                             }`}
                           >
                             {step.label}
-                          </h4>
+                          </h3>
                           {isCurrent && (
                             <span className="text-[10px] bg-[#C5A15B] text-[#111111] font-semibold px-1.5 py-0.5 rounded-xs">
                               Current Stage

@@ -3,6 +3,7 @@ import { Award, ShieldCheck, Heart, Droplets } from 'lucide-react';
 import { HERO_IMAGE } from '../data/products';
 import { useStore } from '../context/StoreContext';
 import { Logo } from '../components/Logo';
+import { getResponsiveImageProps } from '../utils/images';
 
 export const AboutBrand: React.FC = () => {
   const { navigateTo, storeConfig } = useStore();
@@ -28,8 +29,9 @@ export const AboutBrand: React.FC = () => {
       {/* Featured Banner */}
       <div className="relative aspect-16/9 sm:aspect-21/9 rounded-sm overflow-hidden border border-[#E5DEC9] bg-[#111111]">
         <img
-          src={HERO_IMAGE}
-          alt="KASHIF Atelier Still Life"
+          {...getResponsiveImageProps(HERO_IMAGE, '(max-width: 896px) 94vw, 848px')}
+          alt="KASHIF Fragrances Atelier – Traditional Hydro-Distilled Attar Flacons and Oud Craftsmanship"
+          decoding="async"
           className="w-full h-full object-cover"
           referrerPolicy="no-referrer"
         />
@@ -100,12 +102,16 @@ export const AboutBrand: React.FC = () => {
       </div>
 
       <div className="text-center pt-2">
-        <button
-          onClick={() => navigateTo('shop')}
-          className="px-7 py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-bold uppercase tracking-[0.18em] rounded-sm transition-colors cursor-pointer"
+        <a
+          href="/shop"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('shop');
+          }}
+          className="inline-block px-7 py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-bold uppercase tracking-[0.18em] rounded-sm transition-colors cursor-pointer"
         >
           Discover The Fragrances
-        </button>
+        </a>
       </div>
     </div>
   );

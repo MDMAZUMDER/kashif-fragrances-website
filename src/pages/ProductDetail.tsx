@@ -15,6 +15,8 @@ import {
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppButton } from '../components/WhatsAppButton';
+import { getResponsiveImageProps } from '../utils/images';
+import { prefetchView } from '../utils/routeLoaders';
 
 interface ProductDetailProps {
   slug: string;
@@ -69,14 +71,14 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
       setQuantity(1);
       setActiveVariantIndex(0);
       setActiveQuantity(1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [slug]);
 
   if (!product) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <h2 className="font-serif text-2xl font-semibold text-[#111111]">Fragrance Not Found</h2>
+        <h1 className="font-serif text-2xl font-semibold text-[#111111]">Fragrance Not Found</h1>
         <button
           onClick={() => navigateTo('shop')}
           className="mt-4 px-6 py-2.5 bg-[#111111] text-[#F5F0E7] rounded-xs text-xs font-semibold uppercase tracking-wider hover:bg-[#C5A15B] hover:text-[#111111] transition-colors cursor-pointer"
@@ -156,17 +158,31 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-36 sm:pb-16 space-y-12">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs text-[#6B6254] flex items-center gap-2">
-        <button onClick={() => navigateTo('home')} className="hover:text-[#111111] transition-colors cursor-pointer">
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('home');
+          }}
+          className="hover:text-[#111111] transition-colors cursor-pointer"
+        >
           Home
-        </button>
-        <span className="text-[#C5BDB0]">/</span>
-        <button onClick={() => navigateTo('shop')} className="hover:text-[#111111] transition-colors cursor-pointer">
+        </a>
+        <span className="text-[#C5BDB0]" aria-hidden="true">/</span>
+        <a
+          href="/shop"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('shop');
+          }}
+          className="hover:text-[#111111] transition-colors cursor-pointer"
+        >
           Collection
-        </button>
-        <span className="text-[#C5BDB0]">/</span>
+        </a>
+        <span className="text-[#C5BDB0]" aria-hidden="true">/</span>
         <span className="text-[#8F6D2C] font-medium">{product.fragranceFamily}</span>
-        <span className="text-[#C5BDB0]">/</span>
-        <span className="text-[#111111] font-medium truncate max-w-[160px] sm:max-w-none">
+        <span className="text-[#C5BDB0]" aria-hidden="true">/</span>
+        <span className="text-[#111111] font-medium truncate max-w-[160px] sm:max-w-none" aria-current="page">
           {product.name}
         </span>
       </nav>
@@ -177,13 +193,18 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
         <div className="lg:col-span-6 space-y-3">
           <div className="relative aspect-square bg-[#EFE9DD] rounded-sm overflow-hidden border border-[#E2D9C9] group">
             <img
-              src={product.galleryImages[selectedImageIndex] || product.image}
-              alt={product.name}
+              {...getResponsiveImageProps(
+                product.galleryImages[selectedImageIndex] || product.image,
+                '(max-width: 1023px) 94vw, 550px'
+              )}
+              alt={`${product.name} – ${product.subtitle} (${product.fragranceFamily} Attar Oil)`}
               className={`w-full h-full object-cover transition-transform duration-500 ${
                 isZoomed ? 'scale-150 cursor-zoom-out' : 'group-hover:scale-[1.03] cursor-zoom-in'
               }`}
               onClick={() => setIsZoomed(!isZoomed)}
               loading="eager"
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
             />
 
@@ -228,10 +249,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
               {product.galleryImages.map((img, idx) => (
                 <button
                   key={`${img}-${idx}`}
+                  type="button"
                   onClick={() => {
                     setSelectedImageIndex(idx);
                     setIsZoomed(false);
                   }}
+                  aria-label={`View ${product.name} image ${idx + 1}`}
                   className={`w-18 h-18 rounded-xs border overflow-hidden shrink-0 transition-all cursor-pointer ${
                     selectedImageIndex === idx
                       ? 'border-[#111111] ring-2 ring-[#C5A15B]'
@@ -239,10 +262,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
                   }`}
                 >
                   <img
-                    src={img}
-                    alt={`${product.name} view ${idx + 1}`}
+                    {...getResponsiveImageProps(img, '72px')}
+                    alt={`${product.name} – ${product.fragranceFamily} bottle view ${idx + 1}`}
                     className="w-full h-full object-cover"
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                   />
                 </button>
@@ -423,6 +447,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
               </button>
 
               <button
+                onMouseEnter={() => prefetchView('checkout')}
+                onTouchStart={() => prefetchView('checkout')}
                 onClick={handleBuyNow}
                 disabled={!selectedVariant.inStock}
                 className="h-12 px-6 bg-[#C5A15B] text-[#111111] hover:bg-[#B28B42] text-xs font-semibold uppercase tracking-[0.14em] rounded-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -550,9 +576,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
               Customer Reviews ({product.reviews.length})
             </h2>
             <div className="flex items-center gap-2 mt-1 text-xs text-[#5C5549] tabular-nums">
-              <div className="flex items-center text-[#C5A15B]">
+              <div className="flex items-center text-[#C5A15B]" aria-label={`Rated ${product.rating} out of 5`}>
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                  <Star key={i} aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
                 ))}
               </div>
               <span className="font-semibold text-[#111111]">{product.rating} / 5.0</span>
@@ -575,16 +601,16 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
                 className="p-5 bg-white border border-[#E2D9C9] rounded-sm space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center text-[#C5A15B]">
+                  <div className="flex items-center text-[#C5A15B]" aria-label={`${rev.rating} out of 5 stars`}>
                     {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                      <Star key={i} aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>
                   <span className="text-[11px] text-[#7A7060]">{rev.date}</span>
                 </div>
-                <h4 className="font-serif text-base font-semibold text-[#111111]">
+                <h3 className="font-serif text-base font-semibold text-[#111111]">
                   &ldquo;{rev.title}&rdquo;
-                </h4>
+                </h3>
                 <p className="text-xs text-[#5C5549] leading-relaxed">{rev.comment}</p>
                 <div className="pt-2.5 border-t border-[#EFE9DD] flex items-center justify-between text-xs">
                   <div className="font-medium text-[#111111]">
@@ -646,7 +672,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
       )}
 
       {/* Mobile Sticky Purchase Dock (positioned cleanly directly above BottomNav) */}
-      <div className="fixed bottom-[60px] left-0 right-0 z-30 bg-[#FAF7F2]/98 backdrop-blur-md border-t border-[#DDD4C2] px-3 py-2.5 sm:hidden shadow-lg">
+      <div className="fixed bottom-[60px] left-0 right-0 z-30 bg-[#FAF7F2]/98 border-t border-[#DDD4C2] px-3 py-2.5 sm:hidden shadow-lg">
         <div className="flex items-center gap-2 max-w-lg mx-auto">
           <div className="flex flex-col pr-1 min-w-[78px]">
             <span className="text-[10px] text-[#6B6254] font-medium">{selectedVariant.size}</span>
@@ -664,6 +690,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
           </button>
 
           <button
+            onTouchStart={() => prefetchView('checkout')}
             onClick={handleBuyNow}
             disabled={!selectedVariant.inStock}
             className="flex-1 min-h-[40px] py-2 bg-[#C5A15B] text-[#111111] text-[11px] font-semibold uppercase tracking-wider rounded-xs text-center transition-colors disabled:opacity-50"
@@ -678,9 +705,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ slug }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[#F5F0E7] w-full max-w-md rounded-sm shadow-2xl border border-[#DDD4C2] overflow-hidden">
             <div className="p-4 border-b border-[#E2D9C9] flex items-center justify-between bg-white">
-              <h3 className="font-serif text-lg font-semibold text-[#111111]">
+              <h2 className="font-serif text-lg font-semibold text-[#111111]">
                 Write a Review for {product.name}
-              </h3>
+              </h2>
               <button
                 onClick={() => setIsReviewModalOpen(false)}
                 className="text-xs font-semibold text-[#5C5549] hover:text-[#111111] cursor-pointer"

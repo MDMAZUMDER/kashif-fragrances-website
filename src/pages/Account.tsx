@@ -73,9 +73,9 @@ export const Account: React.FC = () => {
                 {customerUser.name.charAt(0).toUpperCase()}
               </div>
               <div>
-                <h3 className="font-serif text-lg font-semibold text-[#111111]">
+                <h2 className="font-serif text-lg font-semibold text-[#111111]">
                   {customerUser.name}
-                </h3>
+                </h2>
                 <span className="text-xs text-[#6A6050] block">
                   {customerUser.phone} · {customerUser.email}
                 </span>
@@ -125,9 +125,9 @@ export const Account: React.FC = () => {
 
           {/* My Orders */}
           <div className="bg-white border border-[#E5DEC9] rounded-sm p-6 space-y-4">
-            <h3 className="font-serif text-lg font-semibold text-[#111111] border-b border-[#EFE9D8] pb-3">
+            <h2 className="font-serif text-lg font-semibold text-[#111111] border-b border-[#EFE9D8] pb-3">
               My Orders ({orders.length})
-            </h3>
+            </h2>
             {orders.length > 0 ? (
               <div className="divide-y divide-[#EFE9D8]">
                 {orders.map((order) => (
@@ -178,9 +178,9 @@ export const Account: React.FC = () => {
         /* Optional Local Profile Sign In */
         <div className="max-w-md mx-auto bg-white border border-[#E5DEC9] rounded-sm p-6 sm:p-7 space-y-5">
           <div className="text-center space-y-1">
-            <h3 className="font-serif text-xl font-semibold text-[#111111]">
+            <h2 className="font-serif text-xl font-semibold text-[#111111]">
               {authMode === 'login' ? 'Customer Sign In' : 'Create Local Profile'}
-            </h3>
+            </h2>
             <p className="text-xs text-[#5A5347]">
               Account creation is optional. Guest checkout is always enabled.
             </p>

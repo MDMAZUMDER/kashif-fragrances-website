@@ -23,32 +23,32 @@ export const ShippingInfo: React.FC = () => {
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
         <div className="bg-white border border-[#E5DEC9] rounded-sm p-5 space-y-2">
-          <Truck className="w-5 h-5 text-[#8F6D2C]" />
-          <h3 className="font-semibold text-[#111111]">Standard Shipping</h3>
+          <Truck className="w-5 h-5 text-[#8F6D2C]" aria-hidden="true" />
+          <h2 className="font-semibold text-[#111111]">Standard Shipping</h2>
           <p className="text-[#5A5347]">
             Flat {storeConfig.currency} {storeConfig.standardShippingFee} anywhere in Pakistan for smaller orders.
           </p>
         </div>
 
         <div className="bg-white border border-[#E5DEC9] rounded-sm p-5 space-y-2">
-          <ShieldCheck className="w-5 h-5 text-emerald-700" />
-          <h3 className="font-semibold text-[#111111]">Free Delivery</h3>
+          <ShieldCheck className="w-5 h-5 text-emerald-700" aria-hidden="true" />
+          <h2 className="font-semibold text-[#111111]">Free Delivery</h2>
           <p className="text-[#5A5347]">
             Automatically free nationwide shipping on all orders of {storeConfig.currency} {storeConfig.freeShippingThreshold.toLocaleString()} or more.
           </p>
         </div>
 
         <div className="bg-white border border-[#E5DEC9] rounded-sm p-5 space-y-2">
-          <Clock className="w-5 h-5 text-[#8F6D2C]" />
-          <h3 className="font-semibold text-[#111111]">Delivery Timeline</h3>
+          <Clock className="w-5 h-5 text-[#8F6D2C]" aria-hidden="true" />
+          <h2 className="font-semibold text-[#111111]">Delivery Timeline</h2>
           <p className="text-[#5A5347]">
             2 to 4 business days for major cities (Karachi, Lahore, Islamabad, Rawalpindi). 3 to 5 days for outer districts.
           </p>
         </div>
 
         <div className="bg-white border border-[#E5DEC9] rounded-sm p-5 space-y-2">
-          <MapPin className="w-5 h-5 text-[#8F6D2C]" />
-          <h3 className="font-semibold text-[#111111]">Cash on Delivery</h3>
+          <MapPin className="w-5 h-5 text-[#8F6D2C]" aria-hidden="true" />
+          <h2 className="font-semibold text-[#111111]">Cash on Delivery</h2>
           <p className="text-[#5A5347]">
             Available across 250+ cities, towns, and tehsils across all provinces.
           </p>
@@ -94,12 +94,16 @@ export const ShippingInfo: React.FC = () => {
       </div>
 
       <div className="text-center pt-2">
-        <button
-          onClick={() => navigateTo('shop')}
-          className="px-7 py-3 bg-[#111111] text-[#F5F0E7] text-xs font-bold uppercase tracking-[0.16em] rounded-sm hover:bg-[#C5A15B] hover:text-[#111111] transition-colors cursor-pointer"
+        <a
+          href="/shop"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('shop');
+          }}
+          className="inline-block px-7 py-3 bg-[#111111] text-[#F5F0E7] text-xs font-bold uppercase tracking-[0.16em] rounded-sm hover:bg-[#C5A15B] hover:text-[#111111] transition-colors cursor-pointer"
         >
           Explore Attars
-        </button>
+        </a>
       </div>
     </div>
   );

@@ -25,17 +25,17 @@ export const Wishlist: React.FC = () => {
       {favoriteProducts.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
           {favoriteProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} headingLevel="h2" />
           ))}
         </div>
       ) : (
         <div className="py-16 text-center bg-white border border-[#E5DEC9] rounded-sm p-8 max-w-md mx-auto space-y-4">
           <div className="w-16 h-16 rounded-full bg-[#F5F0E7] text-[#8F6D2C] flex items-center justify-center mx-auto border border-[#E5DEC9]">
-            <Heart className="w-7 h-7 stroke-[1.5]" />
+            <Heart className="w-7 h-7 stroke-[1.5]" aria-hidden="true" />
           </div>
-          <h3 className="font-serif text-xl font-semibold text-[#111111]">
+          <h2 className="font-serif text-xl font-semibold text-[#111111]">
             Your wishlist is empty
-          </h3>
+          </h2>
           <p className="text-xs text-[#5A5347] leading-relaxed">
             Tap the heart icon on any artisanal attar or discovery set to save it here for later.
           </p>

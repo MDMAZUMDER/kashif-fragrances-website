@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getWhatsAppUrl } from '../utils/whatsapp';
+import { getResponsiveImageProps } from '../utils/images';
 
 interface OrderConfirmationProps {
   orderId: string | null;
@@ -30,17 +31,21 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
   if (!order) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
-        <Package className="w-12 h-12 text-[#8F6D2C] mx-auto stroke-[1.5]" />
-        <h2 className="font-serif text-2xl font-semibold text-[#111111]">Order Received</h2>
+        <Package className="w-12 h-12 text-[#8F6D2C] mx-auto stroke-[1.5]" aria-hidden="true" />
+        <h1 className="font-serif text-2xl font-semibold text-[#111111]">Order Received</h1>
         <p className="text-xs text-[#5C5549]">
           Thank you for your order. If you need assistance, please contact our concierge.
         </p>
-        <button
-          onClick={() => navigateTo('home')}
-          className="px-6 py-2.5 bg-[#111111] text-[#F5F0E7] text-xs font-semibold uppercase tracking-wider rounded-xs cursor-pointer"
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('home');
+          }}
+          className="inline-block px-6 py-2.5 bg-[#111111] text-[#F5F0E7] text-xs font-semibold uppercase tracking-wider rounded-xs cursor-pointer"
         >
           Return to Home
-        </button>
+        </a>
       </div>
     );
   }
@@ -142,8 +147,10 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
             >
               <div className="flex items-center gap-3">
                 <img
-                  src={item.product.image}
-                  alt={item.product.name}
+                  {...getResponsiveImageProps(item.product.image, '48px')}
+                  alt={`${item.product.name} (${item.selectedVariant.size}) – Pure Attar Oil`}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-14 object-cover rounded-xs bg-[#EFE9DD] shrink-0"
                   referrerPolicy="no-referrer"
                 />
@@ -173,12 +180,16 @@ export const OrderConfirmation: React.FC<OrderConfirmationProps> = ({ orderId })
           Track This Order
         </button>
 
-        <button
-          onClick={() => navigateTo('shop')}
-          className="flex-1 min-h-[44px] py-3 bg-white border border-[#D4CBB8] text-[#111111] hover:border-[#111111] text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors text-center cursor-pointer"
+        <a
+          href="/shop"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('shop');
+          }}
+          className="flex-1 min-h-[44px] py-3 bg-white border border-[#D4CBB8] text-[#111111] hover:border-[#111111] text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors text-center cursor-pointer flex items-center justify-center"
         >
           Continue Shopping
-        </button>
+        </a>
 
         <a
           href={getWhatsAppUrl(whatsappMessage, storeConfig.whatsappNumber)}

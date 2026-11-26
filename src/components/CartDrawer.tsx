@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { generateCartWhatsAppMessage, getWhatsAppUrl } from '../utils/whatsapp';
+import { getResponsiveImageProps } from '../utils/images';
+import { prefetchView } from '../utils/routeLoaders';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -49,10 +51,10 @@ export const CartDrawer: React.FC = () => {
         {/* Drawer Header */}
         <div className="px-5 py-4 border-b border-[#E2D9C9] flex items-center justify-between bg-[#FAF7F2]">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-[#8F6D2C]" />
-            <h3 className="font-serif text-xl font-semibold text-[#111111]">
+            <ShoppingBag className="w-5 h-5 text-[#8F6D2C]" aria-hidden="true" />
+            <h2 className="font-serif text-xl font-semibold text-[#111111]">
               {language === 'ur' ? 'آپ کا شاپنگ بیگ' : 'Shopping Bag'}
-            </h3>
+            </h2>
             <span className="text-xs text-[#6B6254] tabular-nums">
               ({cart.reduce((s, i) => s + i.quantity, 0)})
             </span>
@@ -78,9 +80,9 @@ export const CartDrawer: React.FC = () => {
                 <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8F6D2C] block">
                   {language === 'ur' ? 'کاشف فریگرینسز' : 'KASHIF FRAGRANCES'}
                 </span>
-                <h4 className="font-serif text-xl font-semibold text-[#111111]">
+                <h3 className="font-serif text-xl font-semibold text-[#111111]">
                   {language === 'ur' ? 'آپ کا شاپنگ بیگ خالی ہے' : 'Your Bag is Empty'}
-                </h4>
+                </h3>
                 <p className="text-xs text-[#6B6254] max-w-xs mx-auto leading-relaxed">
                   {language === 'ur'
                     ? 'ہمارے خالص اور الکحل سے پاک روایتی عطریات دریافت کریں۔'
@@ -127,15 +129,17 @@ export const CartDrawer: React.FC = () => {
                   className="pt-4 first:pt-0 flex gap-3.5 items-center"
                 >
                   <img
-                    src={item.product.image}
-                    alt={item.product.name}
+                    {...getResponsiveImageProps(item.product.image, '64px')}
+                    alt={`${item.product.name} (${item.selectedVariant.size}) – Pure Attar Oil`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-16 h-20 object-cover rounded-xs bg-[#EDE6D8] shrink-0 border border-[#DDD4C2]"
                     referrerPolicy="no-referrer"
                   />
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-serif text-base font-semibold text-[#111111] truncate">
+                    <h3 className="font-serif text-base font-semibold text-[#111111] truncate">
                       {language === 'ur' ? item.product.nameUrdu : item.product.name}
-                    </h4>
+                    </h3>
                     <span className="text-xs text-[#6B6254] block">
                       {item.selectedVariant.size} · Pure Oil
                     </span>
@@ -238,6 +242,8 @@ export const CartDrawer: React.FC = () => {
 
             <div className="space-y-2">
               <button
+                onMouseEnter={() => prefetchView('checkout')}
+                onTouchStart={() => prefetchView('checkout')}
                 onClick={() => {
                   setIsCartDrawerOpen(false);
                   navigateTo('checkout');
@@ -251,6 +257,8 @@ export const CartDrawer: React.FC = () => {
               </button>
 
               <button
+                onMouseEnter={() => prefetchView('cart')}
+                onTouchStart={() => prefetchView('cart')}
                 onClick={() => {
                   setIsCartDrawerOpen(false);
                   navigateTo('cart');

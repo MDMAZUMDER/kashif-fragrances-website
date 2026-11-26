@@ -28,7 +28,7 @@ export const ReturnPolicy: React.FC = () => {
       <div className="bg-white border border-[#E5DEC9] rounded-sm p-6 space-y-6 text-xs sm:text-sm text-[#5A5347] leading-relaxed">
         <div>
           <h2 className="font-serif text-lg font-semibold text-[#111111] mb-2 flex items-center gap-2">
-            <RotateCcw className="w-4 h-4 text-[#8F6D2C]" />
+            <RotateCcw className="w-4 h-4 text-[#8F6D2C]" aria-hidden="true" />
             <span>7-Day Exchange Policy</span>
           </h2>
           <p>
@@ -38,7 +38,7 @@ export const ReturnPolicy: React.FC = () => {
 
         <div className="border-t border-[#EFE9D8] pt-5">
           <h2 className="font-serif text-lg font-semibold text-[#111111] mb-2 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-[#A02828]" />
+            <ShieldAlert className="w-4 h-4 text-[#A02828]" aria-hidden="true" />
             <span>Transit Damage or Leakage Policy</span>
           </h2>
           <p>
@@ -73,7 +73,7 @@ export const ReturnPolicy: React.FC = () => {
             rel="noopener noreferrer"
             className="px-5 py-2.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] font-semibold text-xs uppercase tracking-wider rounded-sm transition-colors flex items-center gap-2 shrink-0"
           >
-            <MessageSquare className="w-4 h-4 text-[#25D366]" />
+            <MessageSquare className="w-4 h-4 text-[#25D366]" aria-hidden="true" />
             <span>{language === 'ur' ? 'واٹس ایپ پر رابطہ کریں' : 'WhatsApp Support'}</span>
           </a>
         </div>

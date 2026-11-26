@@ -12,6 +12,8 @@ import { HERO_IMAGE, DISCOVERY_SET_IMAGE } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { FragranceFamily } from '../types';
+import { getResponsiveImageProps } from '../utils/images';
+import { prefetchView } from '../utils/routeLoaders';
 
 export const Home: React.FC = () => {
   const { productsList, navigateTo, setFilters, language, t, storeConfig } = useStore();
@@ -103,10 +105,12 @@ export const Home: React.FC = () => {
       <section className="relative bg-[#111111] text-[#F5F0E7] overflow-hidden">
         <div className="relative min-h-[440px] sm:min-h-[520px] lg:min-h-[600px] w-full flex items-end sm:items-center">
           <img
-            src={HERO_IMAGE}
-            alt="KASHIF Fragrances — Artisanal Concentrated Attar Collection"
+            {...getResponsiveImageProps(HERO_IMAGE, '100vw')}
+            alt="KASHIF Fragrances – Pure Hydro-Distilled Artisanal Attar Bottles and Oud Oils"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-70"
             loading="eager"
+            fetchPriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/60 to-[#111111]/20" />
@@ -128,15 +132,25 @@ export const Home: React.FC = () => {
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => navigateTo('shop')}
+                <a
+                  href="/shop"
+                  onMouseEnter={() => prefetchView('shop')}
+                  onTouchStart={() => prefetchView('shop')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('shop');
+                  }}
                   className="min-h-[44px] px-7 py-3 bg-[#C5A15B] text-[#111111] hover:bg-[#F5F0E7] text-xs font-semibold tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer inline-flex items-center gap-2"
                 >
                   <span>{t.shopNow}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => {
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="/shop"
+                  onMouseEnter={() => prefetchView('shop')}
+                  onTouchStart={() => prefetchView('shop')}
+                  onClick={(e) => {
+                    e.preventDefault();
                     setFilters((prev) => ({
                       ...prev,
                       category: 'All',
@@ -144,10 +158,10 @@ export const Home: React.FC = () => {
                     }));
                     navigateTo('shop');
                   }}
-                  className="min-h-[44px] px-6 py-3 bg-transparent hover:bg-white/10 text-[#F5F0E7] border border-[#C5A15B]/60 text-xs font-semibold tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer"
+                  className="min-h-[44px] px-6 py-3 bg-transparent hover:bg-white/10 text-[#F5F0E7] border border-[#C5A15B]/60 text-xs font-semibold tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer inline-flex items-center"
                 >
                   {t.exploreAttars}
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -165,13 +179,18 @@ export const Home: React.FC = () => {
               {t.categories}
             </h2>
           </div>
-          <button
-            onClick={() => navigateTo('shop')}
+          <a
+            href="/shop"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('shop');
+            }}
+            aria-label="Explore all olfactory fragrance categories"
             className="text-xs font-semibold text-[#111111] hover:text-[#8F6D2C] flex items-center gap-1 cursor-pointer"
           >
             <span>Explore All</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
         </div>
 
         <div className="flex md:grid md:grid-cols-8 gap-2.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
@@ -201,16 +220,19 @@ export const Home: React.FC = () => {
                   {t.featuredCollection}
                 </h2>
               </div>
-              <button
-                onClick={() => {
+              <a
+                href="/shop"
+                onClick={(e) => {
+                  e.preventDefault();
                   setFilters((prev) => ({ ...prev, sortBy: 'featured', category: 'All' }));
                   navigateTo('shop');
                 }}
+                aria-label="View all featured attars"
                 className="text-xs font-semibold text-[#111111] hover:text-[#8F6D2C] flex items-center gap-1 underline underline-offset-4 cursor-pointer"
               >
                 <span>View All</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
@@ -224,15 +246,19 @@ export const Home: React.FC = () => {
 
       {/* 4. DISCOVERY COLLECTION FEATURE (Deep Black Luxury Band) */}
       {discoverySet && discoveryVariant && (
-        <section className="bg-[#111111] text-[#F5F0E7] py-14 sm:py-20">
+        <section className="section-defer bg-[#111111] text-[#F5F0E7] py-14 sm:py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-center">
               <div className="relative aspect-4/3 rounded-xs overflow-hidden bg-[#1B1915] border border-[#2F2B23]">
                 <img
-                  src={discoverySet.image || DISCOVERY_SET_IMAGE}
-                  alt={discoverySet.name}
+                  {...getResponsiveImageProps(
+                    discoverySet.image || DISCOVERY_SET_IMAGE,
+                    '(max-width: 767px) 92vw, 540px'
+                  )}
+                  alt={`${discoverySet.name} – ${discoverySet.subtitle} (5 × 3ml Attar Discovery Set)`}
                   className="w-full h-full object-cover"
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute top-3 left-3 bg-[#111111]/90 border border-[#C5A15B]/50 text-[#C5A15B] text-[10px] uppercase tracking-[0.18em] font-semibold px-3 py-1 rounded-xs">
@@ -281,16 +307,20 @@ export const Home: React.FC = () => {
                 </div>
 
                 <div className="pt-1 flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={() =>
-                      navigateTo('product-detail', { slug: discoverySet.slug })
-                    }
-                    className="min-h-[44px] px-6 py-3 bg-[#C5A15B] hover:bg-[#F5F0E7] text-[#111111] font-semibold text-xs tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer"
+                  <a
+                    href={`/product/${discoverySet.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo('product-detail', { slug: discoverySet.slug });
+                    }}
+                    className="min-h-[44px] px-6 py-3 bg-[#C5A15B] hover:bg-[#F5F0E7] text-[#111111] font-semibold text-xs tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer inline-flex items-center justify-center"
                   >
                     {t.exploreTesters}
-                  </button>
-                  <button
-                    onClick={() => {
+                  </a>
+                  <a
+                    href="/shop"
+                    onClick={(e) => {
+                      e.preventDefault();
                       setFilters((prev) => ({
                         ...prev,
                         category: 'Discovery',
@@ -298,10 +328,10 @@ export const Home: React.FC = () => {
                       }));
                       navigateTo('shop');
                     }}
-                    className="min-h-[44px] px-5 py-3 border border-[#C5A15B]/50 text-[#F5F0E7] hover:bg-white/10 font-semibold text-xs tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer"
+                    className="min-h-[44px] px-5 py-3 border border-[#C5A15B]/50 text-[#F5F0E7] hover:bg-white/10 font-semibold text-xs tracking-[0.16em] uppercase rounded-xs transition-colors cursor-pointer inline-flex items-center justify-center"
                   >
-                    View Gift & Discovery Sets
-                  </button>
+                    View Gift &amp; Discovery Sets
+                  </a>
                 </div>
               </div>
             </div>
@@ -311,7 +341,7 @@ export const Home: React.FC = () => {
 
       {/* 5. BEST SELLERS */}
       {bestSellers.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <section className="section-defer max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="flex items-end justify-between mb-6 sm:mb-8">
             <div>
               <span className="text-[10px] font-semibold tracking-[0.22em] text-[#8F6D2C] uppercase block">
@@ -321,16 +351,19 @@ export const Home: React.FC = () => {
                 {t.bestSellers}
               </h2>
             </div>
-            <button
-              onClick={() => {
+            <a
+              href="/shop"
+              onClick={(e) => {
+                e.preventDefault();
                 setFilters((prev) => ({ ...prev, sortBy: 'best_selling', category: 'All' }));
                 navigateTo('shop');
               }}
+              aria-label="See all best selling attars"
               className="text-xs font-semibold text-[#111111] hover:text-[#8F6D2C] flex items-center gap-1 underline underline-offset-4 cursor-pointer"
             >
               <span>See All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
@@ -343,7 +376,7 @@ export const Home: React.FC = () => {
 
       {/* 6. NEW ARRIVALS (Supported by product catalog flags) */}
       {newArrivals.length > 0 && (
-        <section className="bg-white border-y border-[#E2D9C9] py-12 sm:py-16">
+        <section className="section-defer bg-white border-y border-[#E2D9C9] py-12 sm:py-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex items-end justify-between mb-6 sm:mb-8">
               <div>
@@ -354,16 +387,19 @@ export const Home: React.FC = () => {
                   {t.newArrivals}
                 </h2>
               </div>
-              <button
-                onClick={() => {
+              <a
+                href="/shop"
+                onClick={(e) => {
+                  e.preventDefault();
                   setFilters((prev) => ({ ...prev, sortBy: 'newest', category: 'All' }));
                   navigateTo('shop');
                 }}
+                aria-label="View all new arrival attars"
                 className="text-xs font-semibold text-[#111111] hover:text-[#8F6D2C] flex items-center gap-1 underline underline-offset-4 cursor-pointer"
               >
                 <span>View All</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
@@ -376,7 +412,7 @@ export const Home: React.FC = () => {
       )}
 
       {/* 7. BRAND INTRODUCTION & ARTISANAL PROMISE */}
-      <section className="bg-[#111111] text-[#F5F0E7] py-14 sm:py-18">
+      <section className="section-defer bg-[#111111] text-[#F5F0E7] py-14 sm:py-18">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-[#2A261E] pb-8">
             <div className="lg:col-span-7 space-y-3">
@@ -391,13 +427,19 @@ export const Home: React.FC = () => {
               <p className="text-xs sm:text-sm text-[#D6CFC2] leading-relaxed">
                 Dispatched directly from {storeConfig.cityStudio}, every flacon is filled with concentrated botanical oil designed to evolve quietly with skin warmth rather than evaporate in alcohol spray.
               </p>
-              <button
-                onClick={() => navigateTo('about')}
+              <a
+                href="/about"
+                onMouseEnter={() => prefetchView('about')}
+                onTouchStart={() => prefetchView('about')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('about');
+                }}
                 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C5A15B] hover:text-[#F5F0E7] inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Read Our Heritage Story</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
@@ -442,7 +484,7 @@ export const Home: React.FC = () => {
 
       {/* 8. GENUINE CUSTOMER REVIEWS (Derived strictly from catalog reviews) */}
       {genuineReviews.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <section className="section-defer max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 sm:mb-8">
             <div>
               <span className="text-[10px] font-semibold tracking-[0.22em] text-[#8F6D2C] uppercase block">
@@ -468,25 +510,29 @@ export const Home: React.FC = () => {
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-0.5 text-[#C5A15B]">
+                    <div
+                      className="flex items-center gap-0.5 text-[#C5A15B]"
+                      aria-label={`${rev.rating} out of 5 stars`}
+                    >
                       {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                        <Star key={i} aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigateTo('product-detail', { slug: rev.productSlug })
-                      }
+                    <a
+                      href={`/product/${rev.productSlug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('product-detail', { slug: rev.productSlug });
+                      }}
                       className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8F6D2C] hover:text-[#111111] underline underline-offset-2 cursor-pointer"
                     >
                       {rev.productName}
-                    </button>
+                    </a>
                   </div>
 
-                  <h4 className="font-serif text-base font-semibold text-[#111111] leading-snug">
+                  <h3 className="font-serif text-base font-semibold text-[#111111] leading-snug">
                     &ldquo;{rev.title}&rdquo;
-                  </h4>
+                  </h3>
                   <p className="text-xs text-[#5C5549] leading-relaxed">{rev.comment}</p>
                 </div>
 
@@ -497,7 +543,7 @@ export const Home: React.FC = () => {
                   </div>
                   {rev.verifiedPurchase && (
                     <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-800">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{t.verifiedPurchase}</span>
                     </span>
                   )}
@@ -515,9 +561,9 @@ export const Home: React.FC = () => {
             <span className="text-[10px] uppercase tracking-[0.2em] text-[#C5A15B] font-semibold block">
               Private Consultation
             </span>
-            <h3 className="font-serif text-2xl font-normal text-white">
+            <h2 className="font-serif text-2xl font-normal text-white">
               {t.whatsappHelp}
-            </h3>
+            </h2>
             <p className="text-xs text-[#D6CFC2]">
               Speak directly with our fragrance concierge for scent pairing or WhatsApp ordering.
             </p>

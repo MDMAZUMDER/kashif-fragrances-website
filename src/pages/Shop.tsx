@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Filter, SlidersHorizontal, X, ArrowUpDown } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { prefetchOverlay } from '../utils/routeLoaders';
 
 export const Shop: React.FC = () => {
   const {
@@ -106,6 +107,8 @@ export const Shop: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsFilterOpen(true)}
+            onMouseEnter={() => prefetchOverlay('filter-sheet')}
+            onTouchStart={() => prefetchOverlay('filter-sheet')}
             className="flex-1 sm:flex-initial min-h-[42px] flex items-center justify-center gap-2 px-4 py-2 bg-white border border-[#D4CBB8] rounded-xs text-xs font-semibold text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#8F6D2C]" />
@@ -265,6 +268,7 @@ export const Shop: React.FC = () => {
               <span>Special Offers</span>
               <button
                 onClick={() => setFilters((p) => ({ ...p, discountOnly: false }))}
+                aria-label="Remove special offers filter"
                 className="text-[#7A7060] hover:text-[#111111] cursor-pointer"
               >
                 <X className="w-3 h-3" />
@@ -295,15 +299,15 @@ export const Shop: React.FC = () => {
       {filteredProducts.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} headingLevel="h2" />
           ))}
         </div>
       ) : (
         <div className="py-16 text-center bg-white border border-[#E2D9C9] rounded-sm p-8">
-          <Filter className="w-9 h-9 text-[#8F6D2C] mx-auto mb-3 stroke-[1.5]" />
-          <h3 className="font-serif text-xl font-semibold text-[#111111]">
+          <Filter className="w-9 h-9 text-[#8F6D2C] mx-auto mb-3 stroke-[1.5]" aria-hidden="true" />
+          <h2 className="font-serif text-xl font-semibold text-[#111111]">
             No matching fragrances found
-          </h3>
+          </h2>
           <p className="text-xs text-[#5C5549] max-w-sm mx-auto mt-1.5 mb-5 leading-relaxed">
             Try adjusting your price range or clearing selected olfactory filters.
           </p>

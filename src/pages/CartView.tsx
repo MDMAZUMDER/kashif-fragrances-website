@@ -20,6 +20,8 @@ import {
   generateCartWhatsAppMessage,
   getWhatsAppUrl,
 } from '../utils/whatsapp';
+import { getResponsiveImageProps } from '../utils/images';
+import { prefetchView } from '../utils/routeLoaders';
 
 export const CartView: React.FC = () => {
   const {
@@ -122,13 +124,17 @@ export const CartView: React.FC = () => {
           </div>
 
           <div>
-            <button
-              onClick={() => navigateTo('shop')}
+            <a
+              href="/shop"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('shop');
+              }}
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] rounded-xs transition-colors cursor-pointer w-full sm:w-auto"
             >
               <span>Explore Fragrances</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="pt-5 border-t border-[#EFE9DD] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs">
@@ -155,16 +161,20 @@ export const CartView: React.FC = () => {
       {/* Header & Step Tracker */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2D9C9] pb-5">
         <div>
-          <nav className="flex items-center gap-2 text-xs text-[#6B6254] mb-1">
-            <button
-              onClick={() => navigateTo('home')}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#6B6254] mb-1">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('home');
+              }}
               className="hover:text-[#111111] transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{language === 'ur' ? 'ہوم' : 'Home'}</span>
-            </button>
-            <span className="text-[#C5BDB0]">/</span>
-            <span className="text-[#111111] font-medium">
+            </a>
+            <span className="text-[#C5BDB0]" aria-hidden="true">/</span>
+            <span className="text-[#111111] font-medium" aria-current="page">
               {language === 'ur' ? 'شاپنگ بیگ' : 'Shopping Bag'}
             </span>
           </nav>
@@ -200,34 +210,42 @@ export const CartView: React.FC = () => {
                 className="bg-white border border-[#E2D9C9] rounded-sm p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center justify-between"
               >
                 <div className="flex items-center gap-4">
-                  <div
-                    onClick={() =>
-                      navigateTo('product-detail', { slug: item.product.slug })
-                    }
-                    className="w-20 h-24 rounded-xs overflow-hidden bg-[#EFE9DD] border border-[#DDD4C2] shrink-0 cursor-pointer"
+                  <a
+                    href={`/product/${item.product.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo('product-detail', { slug: item.product.slug });
+                    }}
+                    className="w-20 h-24 rounded-xs overflow-hidden bg-[#EFE9DD] border border-[#DDD4C2] shrink-0 cursor-pointer block"
                   >
                     <img
-                      src={item.product.image}
-                      alt={item.product.name}
+                      {...getResponsiveImageProps(item.product.image, '80px')}
+                      alt={`${item.product.name} (${item.selectedVariant.size}) – Pure Attar Oil`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
                     />
-                  </div>
+                  </a>
 
                   <div className="min-w-0 space-y-1">
                     <span className="text-[10px] font-semibold text-[#8F6D2C] uppercase tracking-[0.16em] block">
                       {item.product.fragranceFamily} · {item.product.gender}
                     </span>
-                    <h3
-                      onClick={() =>
-                        navigateTo('product-detail', { slug: item.product.slug })
-                      }
-                      className="font-serif text-lg font-semibold text-[#111111] hover:text-[#8F6D2C] cursor-pointer transition-colors"
-                    >
-                      {language === 'ur' && item.product.nameUrdu
-                        ? item.product.nameUrdu
-                        : item.product.name}
-                    </h3>
+                    <h2 className="font-serif text-lg font-semibold text-[#111111]">
+                      <a
+                        href={`/product/${item.product.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo('product-detail', { slug: item.product.slug });
+                        }}
+                        className="hover:text-[#8F6D2C] cursor-pointer transition-colors"
+                      >
+                        {language === 'ur' && item.product.nameUrdu
+                          ? item.product.nameUrdu
+                          : item.product.name}
+                      </a>
+                    </h2>
                     <div className="flex items-center gap-2 text-xs text-[#5C5549]">
                       <span className="px-2 py-0.5 bg-[#FAF7F2] border border-[#DDD4C2] rounded-xs text-[#111111] font-medium">
                         {item.selectedVariant.size}
@@ -302,18 +320,22 @@ export const CartView: React.FC = () => {
           })}
 
           <div className="pt-2">
-            <button
-              onClick={() => navigateTo('shop')}
+            <a
+              href="/shop"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('shop');
+              }}
               className="text-xs font-semibold text-[#111111] hover:text-[#8F6D2C] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{language === 'ur' ? 'مزید دیکھئے' : 'Continue Shopping'}</span>
-            </button>
+            </a>
           </div>
         </div>
 
         {/* Summary Card */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24">
+        <aside aria-label="Order Summary" className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="bg-white border border-[#E2D9C9] rounded-sm p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-[#EFE9DD] pb-4">
               <div className="flex items-center gap-2">
@@ -353,6 +375,7 @@ export const CartView: React.FC = () => {
                   <form onSubmit={handleApply} className="flex gap-2">
                     <input
                       type="text"
+                      aria-label={language === 'ur' ? 'کوپن کوڈ' : 'Promo code'}
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
                       placeholder={language === 'ur' ? 'کوپن کوڈ درج کریں' : 'Promo code (e.g. ATTAR10)'}
@@ -432,6 +455,8 @@ export const CartView: React.FC = () => {
 
             <div className="space-y-2.5">
               <button
+                onMouseEnter={() => prefetchView('checkout')}
+                onTouchStart={() => prefetchView('checkout')}
                 onClick={() => navigateTo('checkout')}
                 className="w-full min-h-[46px] py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
@@ -468,7 +493,7 @@ export const CartView: React.FC = () => {
               </span>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

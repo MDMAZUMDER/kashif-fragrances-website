@@ -122,21 +122,23 @@ export const FAQ: React.FC = () => {
           return (
             <div key={faq.question} className="p-4 sm:p-5">
               <button
+                type="button"
                 onClick={() => toggle(idx)}
                 aria-expanded={isOpen}
+                aria-controls={`faq-answer-${idx}`}
                 className="w-full flex items-center justify-between text-left gap-4 group cursor-pointer"
               >
                 <span className="font-serif text-sm sm:text-base font-semibold text-[#111111] group-hover:text-[#8F6D2C] transition-colors">
                   {faq.question}
                 </span>
-                <span className="p-1.5 rounded-sm bg-[#F5F0E7] text-[#5A5347] shrink-0">
+                <span className="p-1.5 rounded-sm bg-[#F5F0E7] text-[#5A5347] shrink-0" aria-hidden="true">
                   {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </span>
               </button>
               {isOpen && (
-                <p className="mt-3 text-xs sm:text-sm text-[#5A5347] leading-relaxed pr-6">
-                  {faq.answer}
-                </p>
+                <div id={`faq-answer-${idx}`} role="region" className="mt-3 text-xs sm:text-sm text-[#5A5347] leading-relaxed pr-6">
+                  <p>{faq.answer}</p>
+                </div>
               )}
             </div>
           );

@@ -130,12 +130,14 @@ export const Contact: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="contact-name" className="block font-semibold text-[#111111] mb-1.5">
                     Your Full Name *
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Tariq Mehmood"
@@ -144,12 +146,14 @@ export const Contact: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="contact-phone" className="block font-semibold text-[#111111] mb-1.5">
                     Mobile Number (WhatsApp) *
                   </label>
                   <input
+                    id="contact-phone"
                     type="tel"
                     required
+                    autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="0300-1234567"
@@ -159,10 +163,11 @@ export const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-semibold text-[#111111] mb-1.5">
+                <label htmlFor="contact-subject" className="block font-semibold text-[#111111] mb-1.5">
                   Subject / Inquiry Type
                 </label>
                 <input
+                  id="contact-subject"
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
@@ -172,10 +177,11 @@ export const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-semibold text-[#111111] mb-1.5">
+                <label htmlFor="contact-message" className="block font-semibold text-[#111111] mb-1.5">
                   Message Details *
                 </label>
                 <textarea
+                  id="contact-message"
                   required
                   rows={4}
                   value={message}
@@ -189,7 +195,7 @@ export const Contact: React.FC = () => {
                 type="submit"
                 className="w-full py-3.5 bg-[#111111] text-[#F5F0E7] hover:bg-[#C5A15B] hover:text-[#111111] font-bold uppercase tracking-[0.16em] rounded-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Send Message</span>
               </button>
             </form>

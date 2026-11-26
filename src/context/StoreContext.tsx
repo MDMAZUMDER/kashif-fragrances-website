@@ -1,4 +1,13 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+  startTransition,
+} from 'react';
 import {
   Product,
   ProductVariant,
@@ -19,6 +28,7 @@ import {
 import { STORE_CONFIG, VALID_COUPONS, CouponRule, StoreConfig } from '../data/config';
 import { Language, TRANSLATIONS } from '../data/translations';
 import { AdminUser } from '../types/admin';
+import { getViewPath, parseLocationToRoute } from '../utils/seo';
 
 const LEGACY_ASSET_MAP: Record<string, string> = {
   '/src/assets/images/hero_attar_banner_1790280143856.jpg': HERO_IMAGE,
@@ -234,12 +244,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [activeView, setActiveView] = useState<ActiveView>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const path = window.location.pathname;
-        if (path === '/admin') return 'admin';
-        if (path.startsWith('/product/')) return 'product-detail';
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('admin') === 'true') return 'admin';
-        if (params.get('product') || params.get('p')) return 'product-detail';
+        return parseLocationToRoute(window.location.pathname, window.location.search).view;
       }
     } catch {
       // ignore
@@ -250,14 +255,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [selectedProductSlug, setSelectedProductSlug] = useState<string | null>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const path = window.location.pathname;
-        if (path.startsWith('/product/')) {
-          const slug = path.replace('/product/', '').replace(/\/$/, '');
-          if (slug) return slug;
-        }
-        const params = new URLSearchParams(window.location.search);
-        const slug = params.get('product') || params.get('p');
-        if (slug) return slug;
+        return parseLocationToRoute(window.location.pathname, window.location.search).slug;
       }
     } catch {
       // ignore
@@ -406,40 +404,60 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [appliedCoupon, setAppliedCoupon] = useState<CouponRule | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const hasMountedRef = useRef(false);
+  const scrollPositionsRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
+    hasMountedRef.current = true;
+    return () => {
+      Object.values(toastTimersRef.current).forEach((timer) => clearTimeout(timer));
+      toastTimersRef.current = {};
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_lang', language);
   }, [language]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_cart', JSON.stringify(cart));
   }, [cart]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_recent', JSON.stringify(recentlyViewedIds));
   }, [recentlyViewedIds]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_orders', JSON.stringify(orders));
   }, [orders]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_products', JSON.stringify(productsList));
   }, [productsList]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_store_config', JSON.stringify(storeConfig));
   }, [storeConfig]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     localStorage.setItem('kashif_coupons', JSON.stringify(couponsList));
   }, [couponsList]);
 
   useEffect(() => {
+    if (!hasMountedRef.current) return;
     if (adminUser) {
       localStorage.setItem('kashif_admin_session', JSON.stringify(adminUser));
     } else {
@@ -447,37 +465,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [adminUser]);
 
-  // Listen for browser navigation
+  // Listen for browser Back/Forward navigation with scroll restoration
   useEffect(() => {
     const handlePopState = () => {
       try {
-        const path = window.location.pathname;
-        if (path === '/admin') {
-          setActiveView('admin');
-          return;
-        }
-        if (path.startsWith('/product/')) {
-          const slug = path.replace('/product/', '').replace(/\/$/, '');
-          if (slug) {
-            setSelectedProductSlug(slug);
-            setActiveView('product-detail');
-            return;
+        const parsed = parseLocationToRoute(window.location.pathname, window.location.search);
+        const targetKey = window.location.pathname + window.location.search;
+        startTransition(() => {
+          if (parsed.slug) {
+            setSelectedProductSlug(parsed.slug);
           }
-        }
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('admin') === 'true') {
-          setActiveView('admin');
-          return;
-        }
-        const slug = params.get('product') || params.get('p');
-        if (slug) {
-          setSelectedProductSlug(slug);
-          setActiveView('product-detail');
-          return;
-        }
-        if (path === '/' || path === '') {
-          setActiveView('home');
-        }
+          setActiveView(parsed.view);
+          setIsCartDrawerOpen(false);
+          setIsSearchOpen(false);
+          setIsFilterOpen(false);
+        });
+        const savedScroll = scrollPositionsRef.current[targetKey];
+        requestAnimationFrame(() => {
+          window.scrollTo({
+            top: typeof savedScroll === 'number' ? savedScroll : 0,
+            behavior: 'auto',
+          });
+        });
       } catch {
         // ignore
       }
@@ -487,188 +496,254 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (view: ActiveView, payload?: { slug?: string; orderId?: string }) => {
-    if (view === 'admin') {
-      if (!adminUser) {
-        setIsAdminLoginModalOpen(true);
+  const navigateTo = useCallback(
+    (view: ActiveView, payload?: { slug?: string; orderId?: string }) => {
+      if (view === 'admin') {
+        if (!adminUser) {
+          setIsAdminLoginModalOpen(true);
+          return;
+        }
+        try {
+          const currentKey = window.location.pathname + window.location.search;
+          scrollPositionsRef.current[currentKey] = window.scrollY;
+          if (window.location.pathname !== '/admin') {
+            window.history.pushState({}, '', '/admin');
+          }
+        } catch {
+          // ignore
+        }
+        startTransition(() => {
+          setActiveView('admin');
+        });
+        window.scrollTo({ top: 0, behavior: 'auto' });
         return;
       }
+
+      const nextSlug = payload?.slug ?? (view === 'product-detail' ? selectedProductSlug : null);
+
       try {
-        window.history.pushState({}, '', '/admin');
-      } catch {
-        // ignore
-      }
-      setActiveView('admin');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (payload?.slug) {
-      setSelectedProductSlug(payload.slug);
-      try {
-        window.history.pushState({}, '', `/product/${payload.slug}`);
-      } catch {
-        // ignore
-      }
-    } else if (view === 'home') {
-      try {
-        window.history.pushState({}, '', '/');
-      } catch {
-        // ignore
-      }
-    }
-    if (payload?.orderId) {
-      setTrackingOrderId(payload.orderId);
-      if (view === 'order-confirmation') {
-        setLatestOrderId(payload.orderId);
-      }
-    }
-    setActiveView(view);
-    setIsCartDrawerOpen(false);
-    setIsSearchOpen(false);
-    setIsFilterOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const showToast = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
-  };
-
-  const removeToast = (id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  const addToCart = (product: Product, variant: ProductVariant, quantity: number = 1) => {
-    setCart((prev) => {
-      const existingIndex = prev.findIndex(
-        (item) => item.product.id === product.id && item.selectedVariant.size === variant.size
-      );
-
-      if (existingIndex > -1) {
-        const next = [...prev];
-        next[existingIndex] = {
-          ...next[existingIndex],
-          quantity: next[existingIndex].quantity + quantity,
-        };
-        return next;
-      }
-
-      return [...prev, { product, selectedVariant: variant, quantity }];
-    });
-
-    showToast(
-      language === 'ur'
-        ? `${product.nameUrdu} (${variant.size}) کارٹ میں شامل کر دیا گیا`
-        : `Added ${product.name} (${variant.size}) to your bag`
-    );
-  };
-
-  const removeFromCart = (productId: string, size: string) => {
-    setCart((prev) =>
-      prev.filter(
-        (item) => !(item.product.id === productId && item.selectedVariant.size === size)
-      )
-    );
-    showToast(language === 'ur' ? 'کارٹ سے ہٹا دیا گیا' : 'Item removed from bag', 'info');
-  };
-
-  const updateCartQuantity = (productId: string, size: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId, size);
-      return;
-    }
-
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.product.id === productId && item.selectedVariant.size === size) {
-          return { ...item, quantity };
+        const currentKey = window.location.pathname + window.location.search;
+        scrollPositionsRef.current[currentKey] = window.scrollY;
+        const targetPath = getViewPath(view, nextSlug);
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({}, '', targetPath);
         }
-        return item;
-      })
-    );
-  };
+      } catch {
+        // ignore
+      }
 
-  const clearCart = () => {
-    setCart([]);
-    setAppliedCoupon(null);
-  };
-
-  const cartSubtotal = cart.reduce(
-    (total, item) => total + item.selectedVariant.price * item.quantity,
-    0
+      startTransition(() => {
+        if (payload?.slug) {
+          setSelectedProductSlug(payload.slug);
+        }
+        if (payload?.orderId) {
+          setTrackingOrderId(payload.orderId);
+          if (view === 'order-confirmation') {
+            setLatestOrderId(payload.orderId);
+          }
+        }
+        setActiveView(view);
+        setIsCartDrawerOpen(false);
+        setIsSearchOpen(false);
+        setIsFilterOpen(false);
+      });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [adminUser, selectedProductSlug]
   );
 
-  const deliveryFee =
-    cartSubtotal >= storeConfig.freeShippingThreshold || cartSubtotal === 0
-      ? 0
-      : storeConfig.standardShippingFee;
-
-  let cartDiscount = 0;
-  if (appliedCoupon && cartSubtotal >= appliedCoupon.minOrderValue) {
-    if (appliedCoupon.discountType === 'percentage') {
-      cartDiscount = Math.round((cartSubtotal * appliedCoupon.discountValue) / 100);
-    } else {
-      cartDiscount = appliedCoupon.discountValue;
+  const removeToast = useCallback((id: string) => {
+    if (toastTimersRef.current[id]) {
+      clearTimeout(toastTimersRef.current[id]);
+      delete toastTimersRef.current[id];
     }
-  }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
-  const cartTotal = Math.max(0, cartSubtotal + deliveryFee - cartDiscount);
+  const showToast = useCallback(
+    (message: string, type: 'success' | 'info' | 'error' = 'success') => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      setToasts((prev) => {
+        if (prev.length >= 2) {
+          const evicted = prev.slice(0, prev.length - 1);
+          evicted.forEach((old) => {
+            if (toastTimersRef.current[old.id]) {
+              clearTimeout(toastTimersRef.current[old.id]);
+              delete toastTimersRef.current[old.id];
+            }
+          });
+        }
+        return [...prev.slice(-1), { id, message, type }];
+      });
+      toastTimersRef.current[id] = setTimeout(() => {
+        removeToast(id);
+      }, 1500);
+    },
+    [removeToast]
+  );
 
-  const applyCouponCode = (code: string) => {
-    const clean = code.trim().toUpperCase();
-    const found = couponsList.find((c) => c.code === clean);
+  const addToCart = useCallback(
+    (product: Product, variant: ProductVariant, quantity: number = 1) => {
+      setCart((prev) => {
+        const existingIndex = prev.findIndex(
+          (item) => item.product.id === product.id && item.selectedVariant.size === variant.size
+        );
 
-    if (!found) {
-      return { success: false, message: 'Invalid promo code. Please check spelling.' };
-    }
-    if (cartSubtotal < found.minOrderValue) {
-      return {
-        success: false,
-        message: `This coupon requires a minimum subtotal of ${storeConfig.currencySymbol} ${found.minOrderValue.toLocaleString()}.`,
-      };
-    }
-    setAppliedCoupon(found);
-    return { success: true, message: `Coupon ${found.code} applied successfully!` };
-  };
+        if (existingIndex > -1) {
+          const next = [...prev];
+          next[existingIndex] = {
+            ...next[existingIndex],
+            quantity: next[existingIndex].quantity + quantity,
+          };
+          return next;
+        }
 
-  const removeCoupon = () => {
-    setAppliedCoupon(null);
-  };
+        return [...prev, { product, selectedVariant: variant, quantity }];
+      });
 
-  const toggleWishlist = (productId: string) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(productId);
-      const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
       showToast(
-        exists
-          ? language === 'ur'
-            ? 'وش لسٹ سے ہٹا دیا گیا'
-            : 'Removed from wishlist'
-          : language === 'ur'
-          ? 'وش لسٹ میں شامل کر دیا گیا'
-          : 'Saved to your wishlist'
+        language === 'ur'
+          ? `${product.nameUrdu} (${variant.size}) کارٹ میں شامل کر دیا گیا`
+          : `Added ${product.name} (${variant.size}) to your bag`
       );
-      return next;
-    });
-  };
+    },
+    [language, showToast]
+  );
 
-  const isInWishlist = (productId: string) => wishlist.includes(productId);
+  const removeFromCart = useCallback(
+    (productId: string, size: string) => {
+      setCart((prev) =>
+        prev.filter(
+          (item) => !(item.product.id === productId && item.selectedVariant.size === size)
+        )
+      );
+      showToast(language === 'ur' ? 'کارٹ سے ہٹا دیا گیا' : 'Item removed from bag', 'info');
+    },
+    [language, showToast]
+  );
 
-  const addRecentlyViewed = (product: Product) => {
+  const updateCartQuantity = useCallback(
+    (productId: string, size: string, quantity: number) => {
+      if (quantity <= 0) {
+        removeFromCart(productId, size);
+        return;
+      }
+
+      setCart((prev) =>
+        prev.map((item) => {
+          if (item.product.id === productId && item.selectedVariant.size === size) {
+            return { ...item, quantity };
+          }
+          return item;
+        })
+      );
+    },
+    [removeFromCart]
+  );
+
+  const clearCart = useCallback(() => {
+    setCart([]);
+    setAppliedCoupon(null);
+  }, []);
+
+  const cartSubtotal = useMemo(
+    () =>
+      cart.reduce(
+        (total, item) => total + item.selectedVariant.price * item.quantity,
+        0
+      ),
+    [cart]
+  );
+
+  const deliveryFee = useMemo(
+    () =>
+      cartSubtotal >= storeConfig.freeShippingThreshold || cartSubtotal === 0
+        ? 0
+        : storeConfig.standardShippingFee,
+    [cartSubtotal, storeConfig.freeShippingThreshold, storeConfig.standardShippingFee]
+  );
+
+  const cartDiscount = useMemo(() => {
+    if (!appliedCoupon || cartSubtotal < appliedCoupon.minOrderValue) return 0;
+    if (appliedCoupon.discountType === 'percentage') {
+      return Math.round((cartSubtotal * appliedCoupon.discountValue) / 100);
+    }
+    return appliedCoupon.discountValue;
+  }, [appliedCoupon, cartSubtotal]);
+
+  const cartTotal = useMemo(
+    () => Math.max(0, cartSubtotal + deliveryFee - cartDiscount),
+    [cartSubtotal, deliveryFee, cartDiscount]
+  );
+
+  const applyCouponCode = useCallback(
+    (code: string) => {
+      const clean = code.trim().toUpperCase();
+      const found = couponsList.find((c) => c.code === clean);
+
+      if (!found) {
+        return { success: false, message: 'Invalid promo code. Please check spelling.' };
+      }
+      if (cartSubtotal < found.minOrderValue) {
+        return {
+          success: false,
+          message: `This coupon requires a minimum subtotal of ${storeConfig.currencySymbol} ${found.minOrderValue.toLocaleString()}.`,
+        };
+      }
+      setAppliedCoupon(found);
+      return { success: true, message: `Coupon ${found.code} applied successfully!` };
+    },
+    [couponsList, cartSubtotal, storeConfig.currencySymbol]
+  );
+
+  const removeCoupon = useCallback(() => {
+    setAppliedCoupon(null);
+  }, []);
+
+  const toggleWishlist = useCallback(
+    (productId: string) => {
+      setWishlist((prev) => {
+        const exists = prev.includes(productId);
+        const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
+        showToast(
+          exists
+            ? language === 'ur'
+              ? 'وش لسٹ سے ہٹا دیا گیا'
+              : 'Removed from wishlist'
+            : language === 'ur'
+            ? 'وش لسٹ میں شامل کر دیا گیا'
+            : 'Saved to your wishlist'
+        );
+        return next;
+      });
+    },
+    [language, showToast]
+  );
+
+  const isInWishlist = useCallback(
+    (productId: string) => wishlist.includes(productId),
+    [wishlist]
+  );
+
+  const addRecentlyViewed = useCallback((product: Product) => {
     setRecentlyViewedIds((prev) => {
+      if (prev[0] === product.id) return prev;
       const filtered = prev.filter((id) => id !== product.id);
       return [product.id, ...filtered].slice(0, 6);
     });
-  };
+  }, []);
 
-  const recentlyViewed = Array.from(new Set(recentlyViewedIds))
-    .map((id) => productsList.find((p) => p.id === id))
-    .filter(Boolean) as Product[];
+  const recentlyViewed = useMemo(
+    () =>
+      Array.from(new Set(recentlyViewedIds))
+        .map((id) => productsList.find((p) => p.id === id))
+        .filter(Boolean) as Product[],
+    [recentlyViewedIds, productsList]
+  );
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setFilters(initialFilters);
-  };
+  }, []);
 
   const createOrder = (data: {
     shippingAddress: ShippingAddress;
@@ -850,72 +925,116 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const t = TRANSLATIONS[language];
 
+  const contextValue = useMemo<StoreContextType>(
+    () => ({
+      language,
+      setLanguage,
+      t,
+      activeView,
+      selectedProductSlug,
+      latestOrderId,
+      trackingOrderId,
+      navigateTo,
+      cart,
+      addToCart,
+      removeFromCart,
+      updateCartQuantity,
+      clearCart,
+      cartSubtotal,
+      deliveryFee,
+      cartDiscount,
+      cartTotal,
+      appliedCoupon,
+      applyCouponCode,
+      removeCoupon,
+      wishlist,
+      toggleWishlist,
+      isInWishlist,
+      recentlyViewed,
+      addRecentlyViewed,
+      orders,
+      createOrder,
+      getOrderById,
+      updateOrderStatus,
+      isCartDrawerOpen,
+      setIsCartDrawerOpen,
+      isSearchOpen,
+      setIsSearchOpen,
+      isFilterOpen,
+      setIsFilterOpen,
+      filters,
+      setFilters,
+      resetFilters,
+      toasts,
+      showToast,
+      removeToast,
+      productsList,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      addProductReview,
+      deleteProductReview,
+      couponsList,
+      addCoupon,
+      deleteCoupon,
+      storeConfig,
+      updateStoreConfig,
+      adminUser,
+      loginAsAdmin,
+      logoutAdmin,
+      isAdminLoginModalOpen,
+      setIsAdminLoginModalOpen,
+      activeVariantIndex,
+      setActiveVariantIndex,
+      activeQuantity,
+      setActiveQuantity,
+    }),
+    [
+      language,
+      t,
+      activeView,
+      selectedProductSlug,
+      latestOrderId,
+      trackingOrderId,
+      navigateTo,
+      cart,
+      addToCart,
+      removeFromCart,
+      updateCartQuantity,
+      clearCart,
+      cartSubtotal,
+      deliveryFee,
+      cartDiscount,
+      cartTotal,
+      appliedCoupon,
+      applyCouponCode,
+      removeCoupon,
+      wishlist,
+      toggleWishlist,
+      isInWishlist,
+      recentlyViewed,
+      addRecentlyViewed,
+      orders,
+      isCartDrawerOpen,
+      isSearchOpen,
+      isFilterOpen,
+      filters,
+      resetFilters,
+      toasts,
+      showToast,
+      removeToast,
+      productsList,
+      couponsList,
+      storeConfig,
+      adminUser,
+      isAdminLoginModalOpen,
+      activeVariantIndex,
+      activeQuantity,
+    ]
+  );
+
   return (
-    <StoreContext.Provider
-      value={{
-        language,
-        setLanguage,
-        t,
-        activeView,
-        selectedProductSlug,
-        latestOrderId,
-        trackingOrderId,
-        navigateTo,
-        cart,
-        addToCart,
-        removeFromCart,
-        updateCartQuantity,
-        clearCart,
-        cartSubtotal,
-        deliveryFee,
-        cartDiscount,
-        cartTotal,
-        appliedCoupon,
-        applyCouponCode,
-        removeCoupon,
-        wishlist,
-        toggleWishlist,
-        isInWishlist,
-        recentlyViewed,
-        addRecentlyViewed,
-        orders,
-        createOrder,
-        getOrderById,
-        updateOrderStatus,
-        isCartDrawerOpen,
-        setIsCartDrawerOpen,
-        isSearchOpen,
-        setIsSearchOpen,
-        isFilterOpen,
-        setIsFilterOpen,
-        filters,
-        setFilters,
-        resetFilters,
-        toasts,
-        showToast,
-        removeToast,
-        productsList,
-        addProduct,
-        updateProduct,
-        deleteProduct,
-        addProductReview,
-        deleteProductReview,
-        couponsList,
-        addCoupon,
-        deleteCoupon,
-        storeConfig,
-        updateStoreConfig,
-        adminUser,
-        loginAsAdmin,
-        logoutAdmin,
-        isAdminLoginModalOpen,
-        setIsAdminLoginModalOpen,
-        activeVariantIndex,
-        setActiveVariantIndex,
-        activeQuantity,
-        setActiveQuantity,
-      }}
-    >
+    <StoreContext.Provider value={contextValue}>
       {children}
     </StoreContext.Provider>
   );

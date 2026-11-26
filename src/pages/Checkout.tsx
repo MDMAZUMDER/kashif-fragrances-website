@@ -20,6 +20,7 @@ import {
   CITIES_BY_PROVINCE,
 } from '../data/config';
 import { PaymentMethod } from '../types';
+import { getResponsiveImageProps } from '../utils/images';
 
 export const Checkout: React.FC = () => {
   const {
@@ -72,14 +73,18 @@ export const Checkout: React.FC = () => {
         <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center text-[#8F6D2C] mx-auto mb-4 border border-[#E2D9C9]">
           <ShoppingBag className="w-7 h-7 stroke-[1.4]" />
         </div>
-        <h2 className="font-serif text-2xl font-semibold text-[#111111]">Your bag is empty</h2>
-        <button
-          onClick={() => navigateTo('shop')}
+        <h1 className="font-serif text-2xl font-semibold text-[#111111]">Your bag is empty</h1>
+        <a
+          href="/shop"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('shop');
+          }}
           className="mt-5 inline-flex items-center gap-2 px-6 py-2.5 bg-[#111111] hover:bg-[#C5A15B] hover:text-[#111111] text-[#F5F0E7] text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors cursor-pointer"
         >
           <span>Explore Fragrances</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </a>
       </div>
     );
   }
@@ -250,13 +255,15 @@ export const Checkout: React.FC = () => {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="checkout-fullname" className="block text-xs font-semibold text-[#111111] mb-1.5">
                     Full Name <span className="text-[#8B2626]">*</span>
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <User className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id="checkout-fullname"
                       type="text"
+                      autoComplete="name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Tariq Mehmood"
@@ -271,13 +278,15 @@ export const Checkout: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="checkout-mobile" className="block text-xs font-semibold text-[#111111] mb-1.5">
                     Mobile Number <span className="text-[#8B2626]">*</span>
                   </label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Phone className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id="checkout-mobile"
                       type="tel"
+                      autoComplete="tel"
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
                       placeholder="0300 1234567"
@@ -315,10 +324,11 @@ export const Checkout: React.FC = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                    <label htmlFor="checkout-province" className="block text-xs font-semibold text-[#111111] mb-1.5">
                       Province <span className="text-[#8B2626]">*</span>
                     </label>
                     <select
+                      id="checkout-province"
                       value={province}
                       onChange={(e) => handleProvinceChange(e.target.value)}
                       className="w-full py-3 px-3 text-xs bg-[#FAF7F2] border border-[#D4CBB8] rounded-xs focus:bg-white focus:outline-none focus:border-[#111111]"
@@ -332,10 +342,11 @@ export const Checkout: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                    <label htmlFor="checkout-city" className="block text-xs font-semibold text-[#111111] mb-1.5">
                       City <span className="text-[#8B2626]">*</span>
                     </label>
                     <select
+                      id="checkout-city"
                       value={city}
                       onChange={(e) => handleCitySelect(e.target.value)}
                       className="w-full py-3 px-3 text-xs bg-[#FAF7F2] border border-[#D4CBB8] rounded-xs focus:bg-white focus:outline-none focus:border-[#111111]"
@@ -352,10 +363,11 @@ export const Checkout: React.FC = () => {
 
                 {city === 'Other' && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                    <label htmlFor="checkout-custom-city" className="block text-xs font-semibold text-[#111111] mb-1.5">
                       City / Town Name <span className="text-[#8B2626]">*</span>
                     </label>
                     <input
+                      id="checkout-custom-city"
                       type="text"
                       value={customCity}
                       onChange={(e) => setCustomCity(e.target.value)}
@@ -371,12 +383,13 @@ export const Checkout: React.FC = () => {
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="checkout-area" className="block text-xs font-semibold text-[#111111] mb-1.5">
                     Area / Sector <span className="text-[#8B2626]">*</span>
                   </label>
                   <div className="relative">
-                    <Building2 className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Building2 className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
+                      id="checkout-area"
                       type="text"
                       value={area}
                       onChange={(e) => setArea(e.target.value)}
@@ -392,13 +405,15 @@ export const Checkout: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="checkout-address" className="block text-xs font-semibold text-[#111111] mb-1.5">
                     Street Address & House No. <span className="text-[#8B2626]">*</span>
                   </label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-3.5 pointer-events-none" />
+                    <MapPin className="w-4 h-4 text-[#8A8172] absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
                     <textarea
+                      id="checkout-address"
                       rows={2}
+                      autoComplete="street-address"
                       value={completeAddress}
                       onChange={(e) => setCompleteAddress(e.target.value)}
                       placeholder="e.g. House # 42-B, Street 14"
@@ -568,11 +583,11 @@ export const Checkout: React.FC = () => {
         </div>
 
         {/* Order Summary Sidebar */}
-        <div className="lg:col-span-5 bg-white border border-[#E2D9C9] rounded-sm p-6 space-y-4 lg:sticky lg:top-24">
+        <aside aria-label="Order Summary" className="lg:col-span-5 bg-white border border-[#E2D9C9] rounded-sm p-6 space-y-4 lg:sticky lg:top-24">
           <div className="flex items-center justify-between pb-3 border-b border-[#EFE9DD]">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#111111]">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#111111]">
               Order Summary
-            </h3>
+            </h2>
             <span className="text-xs font-semibold text-[#8F6D2C] tabular-nums">
               {cart.reduce((s, i) => s + i.quantity, 0)} Items
             </span>
@@ -586,8 +601,10 @@ export const Checkout: React.FC = () => {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
-                    src={item.product.image}
-                    alt={item.product.name}
+                    {...getResponsiveImageProps(item.product.image, '48px')}
+                    alt={`${item.product.name} (${item.selectedVariant.size}) – Pure Attar Oil`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-12 h-14 object-cover rounded-xs bg-[#EFE9DD] shrink-0 border border-[#DDD4C2]"
                     referrerPolicy="no-referrer"
                   />
@@ -654,7 +671,7 @@ export const Checkout: React.FC = () => {
               <ShieldCheck className="w-3.5 h-3.5 text-[#8F6D2C]" /> 0% Alcohol Guarantee
             </span>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

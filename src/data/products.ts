@@ -1,8 +1,8 @@
 import { Product } from '../types';
-import heroAttarBanner from '../assets/images/hero_attar_banner_1790280143856.jpg';
-import productRoyalOud from '../assets/images/product_royal_oud_1790280156360.jpg';
-import productWhiteMusk from '../assets/images/product_white_musk_1790280166771.jpg';
-import testerDiscoverySet from '../assets/images/tester_discovery_set_1790280176761.jpg';
+import heroAttarBanner from '../assets/images/hero_attar_banner.webp';
+import productRoyalOud from '../assets/images/product_royal_oud.webp';
+import productWhiteMusk from '../assets/images/product_white_musk.webp';
+import testerDiscoverySet from '../assets/images/tester_discovery_set.webp';
 
 export const HERO_IMAGE = heroAttarBanner;
 export const ROYAL_OUD_IMAGE = productRoyalOud;
