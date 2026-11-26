@@ -1,0 +1,17 @@
+{
+  "short_name": "KASHIF",
+  "name": "KASHIF Fragrances | کاشف عطر",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#FAF9F6",
+  "theme_color": "#121212",
+  "display": "standalone",
+  "orientation": "portrait",
+  "description": "Premium Pakistani Attars & Concentrated Fragrance Oils with Nationwide Cash on Delivery."
+}
